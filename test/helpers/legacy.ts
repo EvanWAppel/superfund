@@ -6,7 +6,9 @@ const src = read("legacy/index.html");
 
 /** Source of `const NAME=...;` or `,NAME=...;`, up to the end of its line. */
 export function legacySource(name: string): string {
-  const m = new RegExp(`(?:const |,)${name}=(.*?);\\n`).exec(src);
+  if (!/^[\w$]+$/.test(name)) throw new Error(`bad helper name ${name}`);
+  const esc = name.replace(/\$/g, "\\$");
+  const m = new RegExp(`(?:const |,)${esc}=(.*?);\\n`).exec(src);
   if (!m?.[1]) throw new Error(`legacy helper ${name} not found`);
   return m[1];
 }
@@ -17,4 +19,12 @@ export function legacyFn<T>(name: string, scope: Record<string, unknown> = {}): 
   return new Function(...keys, `return (${legacySource(name)});`)(
     ...keys.map((k) => scope[k]),
   ) as T;
+}
+
+/** Evaluate an arbitrary legacy expression (found by `re`'s first group) with `scope`. */
+export function legacyExpr<T>(re: RegExp, scope: Record<string, unknown>): T {
+  const m = re.exec(src);
+  if (!m?.[1]) throw new Error(`legacy expression ${re} not found`);
+  const keys = Object.keys(scope);
+  return new Function(...keys, `return (${m[1]});`)(...keys.map((k) => scope[k])) as T;
 }

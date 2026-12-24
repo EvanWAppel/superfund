@@ -14,21 +14,27 @@ import {
   EMPTY_FILTER,
   esc,
   type Filter,
+  famBarWidth,
   famCounts,
   fitTarget,
   flyTarget,
   hit,
   markerIcon,
+  markerOrder,
   markerPaint,
+  markerPaintAttrs,
   markerPath,
   perYear,
+  scoreView,
   searchText,
   stateLabelVisible,
   statusSegments,
   timeline,
+  toTransform,
   withSearch,
+  yearsMarkup,
 } from "../src/model";
-import { legacyFn } from "./helpers/legacy";
+import { legacyExpr, legacyFn } from "./helpers/legacy";
 import { read } from "./helpers/paths";
 
 const raw: Site[] = JSON.parse(read("public/sites.json"));
@@ -41,11 +47,9 @@ const lPaint = legacyFn<(s: string) => string>("paint");
 const lMark = legacyFn<(s: string) => string>("mark", { pt: lPt, paint: lPaint });
 const lDay = legacyFn<(d: string) => string>("day");
 const lHit = (f: Filter) => legacyFn<(s: unknown) => boolean>("hit", { f });
-// Legacy builds the search text inline in start(); this is that expression, verbatim.
+// Legacy builds the search text inline in start(); evaluate that expression from source.
 const lHay = (x: Site) =>
-  [x.name, x.city, x.county, ST[x.st], x.top, x.txt, x.epa, [...x.fam].map((c) => FAM[c]).join(" ")]
-    .join(" ")
-    .toLowerCase();
+  legacyExpr<string>(/x\.hay=(\[.*?\]\.join\(' '\)\.toLowerCase\(\))/, { x, ST, FAM });
 
 describe("text helpers", () => {
   it("escapes exactly as legacy does", () => {
@@ -209,5 +213,101 @@ describe("chart aggregates", () => {
   it("counts sites listed per year, removed ones included", () => {
     const y = perYear(sites);
     expect(Object.values(y).reduce((a, b) => a + b, 0)).toBe(sites.filter((s) => s.list).length);
+  });
+});
+
+describe("PR #5 review additions", () => {
+  it("formats the score gauge as legacy does, treating only null as no score", () => {
+    const base = sites[0] as Site;
+    expect(scoreView({ ...base, score: null })).toBeNull();
+    expect(scoreView({ ...base, score: 0 })).toEqual({ label: "0.00", width: "0%" });
+    expect(scoreView({ ...base, score: 28.5 })).toEqual({ label: "28.50", width: "28.5%" });
+    // Every real score: label is toFixed(2), width is the raw number with %.
+    expect(
+      mismatches(sites, (s) => {
+        const v = scoreView(s);
+        return s.score === null
+          ? v === null
+          : v?.label === s.score.toFixed(2) && v.width === `${s.score}%`;
+      }),
+    ).toBe(0);
+  });
+
+  it("carries every detail behavior legacy renders", () => {
+    const base = sites[0] as Site;
+    const fed = detailFacts({ ...base, fed: 1, cat: "M", top: "", med: "", part: 1, alt: 1 });
+    expect(fed.typeLine).toBe("Manufacturing and processing (federal facility)");
+    expect(fed.contaminants).toBe("Not itemized in EPA’s files");
+    expect([fed.showMedia, fed.partNote, fed.altNote]).toEqual([false, true, true]);
+    const plain = detailFacts({ ...base, fed: 0, cat: "I", top: "lead", med: "S", part: 0 });
+    const { alt: _a, ...noAlt } = { ...base, fed: 0, cat: "I", top: "lead", med: "S", part: 0 };
+    expect(plain.typeLine).toBe("Mining");
+    expect(plain.contaminants).toBe("lead");
+    expect([plain.showMedia, plain.partNote, detailFacts(noAlt as Site).altNote]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect(detailFacts({ ...base, s: "P" }).badge).toBe("Proposed for the list");
+  });
+
+  it("draws the per-year chart exactly as legacy's yr() does", () => {
+    const by = perYear(sites);
+    for (const W of [594, 358, 1000, 0]) {
+      let html = "";
+      const el = {
+        clientWidth: W,
+        set innerHTML(v: string) {
+          html = v;
+        },
+      };
+      legacyFn<() => void>("yr", { $: () => el, by })();
+      expect(yearsMarkup(by, W) === html).toBe(true);
+    }
+  });
+
+  it("sizes contaminant bars with legacy's n/max*100", () => {
+    for (const [n, max] of [
+      [7, 21],
+      [1, 3],
+      [55, 55],
+      [13, 97],
+    ] as const) {
+      expect(famBarWidth(n, max)).toBe(`${(n / max) * 100}%`);
+    }
+  });
+
+  it("builds zoom transforms with legacy's d3 chain", () => {
+    const t = toTransform({ k: 3.3, cx: 101.7, cy: -40.1 }, 880, 656);
+    expect([t.k, t.x, t.y]).toEqual([3.3, 880 / 2 + 3.3 * -101.7, 656 / 2 + 3.3 * 40.1]);
+  });
+
+  it("orders markers removed < listed < proposed and splits paint attributes", () => {
+    const order = [...sites].sort(markerOrder).map((s) => s.s);
+    expect(order.join("")).toMatch(/^D*F*P*$/);
+    expect(markerPaintAttrs("P")).toEqual([
+      ["fill", "var(--prop)"],
+      ["stroke", "#221a00"],
+      ["stroke-width", "1.3"],
+    ]);
+  });
+
+  it("keeps legacy's timeline tie order and keys years by the first four characters", () => {
+    const base = sites[0] as Site;
+    const tie = timeline({ ...base, prop: "1990-01-01", list: "1990-01-01", cc: "", dele: "" });
+    const legacySort = [
+      ["Proposed", "1990-01-01"],
+      ["Listed", "1990-01-01"],
+    ].sort((a, b) => ((a[1] as string) < (b[1] as string) ? -1 : 1));
+    expect(tie).toEqual(legacySort);
+    expect(
+      perYear([
+        { ...base, list: "1983-09-08" },
+        { ...base, list: "1983-12-30" },
+        { ...base, list: "" },
+      ]),
+    ).toEqual({
+      1983: 2,
+    });
   });
 });
