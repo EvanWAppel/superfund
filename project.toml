@@ -41,6 +41,6 @@ done = []
 description = "Map of the 220 Superfund sites in California, Idaho, Nevada, Oregon and Washington, with each site's history, hazard score and contaminants"
 
 [commands]
-setup = "uv sync"
-test = "uv run pytest -q"
-lint = "uv run ruff check ."
+setup = "pnpm install"
+test = "pnpm test"
+lint = "pnpm lint"

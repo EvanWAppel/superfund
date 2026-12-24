@@ -23,8 +23,9 @@ orchestrator's brief: stop and report the question instead.
 
 ## Project-specific rules
 
-<!-- Rules that apply only to this project, for agents that won't read CLAUDE.md closely.
-     Keep it short; CLAUDE.md stays the source of truth for house rules. -->
+- TypeScript, not Python: pnpm, Vitest, Biome, `tsc --noEmit`, prek.
+- `legacy/` is the frozen oracle. Never edit it. The TS build must match its goldens.
+- `sites.json`/`geo.json` ship verbatim (D-004). Don't open, edit or "correct" the records. Escalate instead.
 
 <!-- The ROCRLL standing-rules block goes below, injected and kept current by
      `factotum recl-sync`. Don't edit it by hand. -->
