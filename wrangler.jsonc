@@ -1,0 +1,10 @@
+// Cloudflare Worker serving the Vite build as static assets, no Worker script (D-003).
+// Assets-only, so public/_headers applies to every response.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "superfund",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist"
+  }
+}

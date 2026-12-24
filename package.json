@@ -1,0 +1,28 @@
+{
+  "name": "superfund",
+  "version": "1.0.0",
+  "description": "Map of the 220 Superfund sites in California, Idaho, Nevada, Oregon and Washington",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit -p .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

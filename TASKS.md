@@ -11,10 +11,10 @@ fresh-context review runs before each merge to `main`.
 - [x] T-R03 Switch `CLAUDE.md`/`AGENTS.md`/`project.toml` toolchain rules from Python to TypeScript
 
 ## G1 · Scaffold
-- [ ] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`; pnpm pinned exactly in `packageManager`; `assetsInlineLimit: 0`
-- [ ] T-S02 prek hooks: Biome, tsc, Vitest
-- [ ] T-S03 GitHub Actions CI (lint, typecheck, test, build, SHA-pinned actions); required status check on `main`
-- [ ] T-S04 `wrangler.jsonc`: assets-only Worker serving `./dist`; deny wrangler's `esbuild`/`workerd` build scripts in `pnpm-workspace.yaml`
+- [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`; pnpm pinned exactly in `packageManager`; `assetsInlineLimit: 0`
+- [x] T-S02 prek hooks: Biome, tsc, Vitest
+- [~] T-S03 GitHub Actions CI (lint, typecheck, test, build, SHA-pinned actions); required status check on `main` (workflow in PR #2; required check set after its first run)
+- [x] T-S04 `wrangler.jsonc`: assets-only Worker serving `./dist`; deny wrangler's `esbuild`/`workerd` build scripts in `pnpm-workspace.yaml`
 
 ## G2 · Oracle harness (D-002, D-009)
 - [ ] T-O01 jsdom harness for `legacy/index.html`: d3 7.9.0 and topojson-client 3.1.0 UMD builds evaluated inside the window in place of the CDN tags; stubs for `fetch` (relative URLs, plus a failing variant), `ResizeObserver`, `scrollIntoView` and reduced-motion `matchMedia`; sized `#map`/`#years` and `innerWidth` for desktop and phone; waits for d3 transitions and async `hashchange`; a fresh JSDOM with a real URL per scenario
@@ -46,7 +46,7 @@ fresh-context review runs before each merge to `main`.
 - [ ] T-P03 `public/_headers`: strict CSP (no `'unsafe-inline'`; `script-src` adds `https://static.cloudflareinsights.com`; the auto-injected beacon reports to same-origin `/cdn-cgi/rum`, so `connect-src 'self'`), HSTS, nosniff, referrer, frame-ancestors
 
 ## G7 · Deploy
-- [ ] T-L01 Evan creates Worker `superfund` with Workers Builds from the repo (build `pnpm build`, deploy `npx wrangler deploy`)
-- [ ] T-L02 Custom domain `superfund.evanappel.me` on the Worker, proxied, so Web Analytics' automatic setup injects the beacon
+- [x] T-L01 Evan created Worker `superfund` with Workers Builds from the repo (2026-12-24)
+- [x] T-L02 Custom domain `superfund.evanappel.me` on the Worker, proxied, so Web Analytics' automatic setup injects the beacon
 - [ ] T-L03 curl smoke test of the live domain; record the `*.workers.dev` status (stays on for preview URLs)
 - [ ] T-L04 Update `project.toml` (`deploy.host = "self"` with a comment) and README; refresh the domain atlas
