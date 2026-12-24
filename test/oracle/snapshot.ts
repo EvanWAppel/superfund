@@ -46,16 +46,29 @@ const XHTML = "http://www.w3.org/1999/xhtml";
  */
 export function normalize(el: Element, opts: { outer?: boolean; hollow?: string[] } = {}) {
   const clone = el.cloneNode(true) as Element;
+  // Read styles from the live elements: a clone re-parses the style attribute text, and
+  // jsdom re-reads its own light-dark() serialization differently from the original.
+  const live = [el, ...el.querySelectorAll("*")];
   const all = [clone, ...clone.querySelectorAll("*")];
-  for (const e of all) {
+  for (const [i, e] of all.entries()) {
     if (e.namespaceURI !== XHTML) e.setAttribute("data-ns", e.namespaceURI ?? "none");
     if (e.hasAttribute("style")) {
-      const decl = (e as HTMLElement).style.cssText.split(/;\s*/).filter(Boolean).sort().join(";");
+      const decl = (live[i] as HTMLElement).style.cssText
+        .split(/;\s*/)
+        .filter(Boolean)
+        .sort()
+        .join(";");
       e.removeAttribute("style");
       if (decl) e.setAttribute("data-norm-style", decl);
     }
   }
-  for (const s of clone.querySelectorAll("script")) s.remove();
+  // Drop scripts with the whitespace before each, so legacy's three script tags and the
+  // port's one leave the same text behind.
+  for (const s of clone.querySelectorAll("script")) {
+    const prev = s.previousSibling;
+    if (prev?.nodeType === 3 && !prev.nodeValue?.trim()) prev.remove();
+    s.remove();
+  }
   for (const id of opts.hollow ?? []) clone.querySelector(`#${id}`)?.replaceChildren();
   return opts.outer ? clone.outerHTML : clone.innerHTML;
 }

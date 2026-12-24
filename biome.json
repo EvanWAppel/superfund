@@ -7,7 +7,16 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!**/*.md", "!legacy", "!dist", "!public/sites.json", "!public/geo.json"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!legacy",
+      "!dist",
+      "!public/sites.json",
+      "!public/geo.json",
+      "!index.html",
+      "!src/style.css"
+    ]
   },
   "formatter": {
     "enabled": true,

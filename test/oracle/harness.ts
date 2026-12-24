@@ -192,14 +192,15 @@ export async function boot(html: string, opts: BootOptions): Promise<Page> {
   const settle = async () => {
     const svg = doc.getElementById("svg") as Scheduled | null;
     transitions.push(Object.values(svg?.__transition ?? {}).map((t) => t.duration));
-    // d3 keeps a __transition record on the node while one is scheduled or running, even at
-    // duration 0, which still starts on the next frame.
-    await sleep(20);
+    // d3 records a scheduled transition on the node synchronously, so with none pending one
+    // macrotask (for promise callbacks and timers at 0) is enough. Otherwise poll until it
+    // ends; even a 0 ms transition only starts on the next frame.
+    await sleep(0);
     for (let i = 0; svg?.__transition; i++) {
       if (i > 300) throw new Error("map transition did not finish within 3 s");
       await sleep(10);
     }
-    await sleep(20);
+    await sleep(0);
   };
 
   for (let i = 0; doc.getElementById("count")?.textContent === LOADING; i++) {

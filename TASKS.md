@@ -36,12 +36,14 @@ fresh-context review runs before each merge to `main`.
 - [x] T-M05 PR #5 review: score gauge, full detail facts, yearsMarkup and famBarWidth with legacy operation order, toTransform d3 chain; hay and yr cross-checked from legacy source
 
 ## G5 · UI (test-first, against the differential suite)
-- [ ] T-U01 Port the CSS verbatim; `index.html` shell; inline `style=""` attributes become classes or CSSOM writes (strict CSP)
-- [ ] T-U02 Render the filters, list, detail panel and charts
-- [ ] T-U03 The d3 map: layers, zoom, tooltip, halo, jump, state and zoom buttons, resize
-- [ ] T-U04 Events, filter state, hash routing (`#site-<id>`, `#map`, `hashchange`)
-- [ ] T-U05 Differential test: the TS build, bundled as an IIFE and booted in jsdom, matches legacy in every scenario; d3 sub-packages pinned to the versions inside d3 7.9.0
-- [ ] T-U06 CSS parity test: built CSS keeps every legacy rule, including `light-dark()`, the media queries and reduced motion; pin `build.cssTarget`
+- [x] T-U01 Port the CSS verbatim; `index.html` shell; inline `style=""` attributes become classes or CSSOM writes (strict CSP)
+- [x] T-U02 Render the filters, list, detail panel and charts
+- [x] T-U03 The d3 map: layers, zoom, tooltip, halo, jump, state and zoom buttons, resize
+- [x] T-U04 Events, filter state, hash routing (`#site-<id>`, `#map`, `hashchange`)
+- [x] T-U05 Differential test: the TS build, bundled as an IIFE and booted in jsdom, matches legacy in every scenario; d3 sub-packages pinned to the versions inside d3 7.9.0
+- [x] T-U06 CSS parity test: built CSS keeps every legacy rule, including `light-dark()`, the media queries and reduced motion; pin `build.cssTarget`
+
+- [x] T-U07 Mutation test: seven planted bugs in the port bundle are each caught by the differential suite
 
 ## G6 · Launch polish
 - [ ] T-P01 Self-host Overpass 400/600/800 (@fontsource)
