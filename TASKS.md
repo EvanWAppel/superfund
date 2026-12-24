@@ -56,4 +56,4 @@ fresh-context review runs before each merge to `main`.
 - [x] T-L01 Evan created Worker `superfund` with Workers Builds from the repo (2026-12-24)
 - [x] T-L02 Custom domain `superfund.evanappel.me` on the Worker, proxied, so Web Analytics' automatic setup injects the beacon
 - [ ] T-L03 curl smoke test of the live domain (200, title, headers, data files, assets from self, no injected inline `<script>` such as Rocket Loader or bot-detection scripts, which the CSP would block); record the `*.workers.dev` status (closed, D-012)
-- [ ] T-L04 Update `project.toml` (`deploy.host = "self"` with a comment) and README; refresh the domain atlas
+- [~] T-L04 Update `project.toml` (`deploy.host = "self"` with a comment) and README; refresh the domain atlas (project.toml and README drafted on g7/launch; origin status and atlas after launch)

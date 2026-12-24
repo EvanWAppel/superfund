@@ -11,10 +11,10 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
-domain = ""
-origin_urls_closed = "n/a"
+host = "self"                  # Cloudflare Worker, static assets only (D-003, D-008); "self" until _system's enum has a Cloudflare value
+services = ["superfund"]       # Worker name; deployed by Workers Builds from main
+domain = "superfund.evanappel.me"
+origin_urls_closed = "unknown" # workers_dev and preview_urls off in wrangler.jsonc (D-012); set true once curl confirms after launch (T-L03)
 
 [auth]
 scheme = "none"
