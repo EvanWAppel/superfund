@@ -17,10 +17,10 @@ fresh-context review runs before each merge to `main`.
 - [x] T-S04 `wrangler.jsonc`: assets-only Worker serving `./dist`; deny wrangler's `esbuild`/`workerd` build scripts in `pnpm-workspace.yaml`
 
 ## G2 · Oracle harness (D-002, D-009)
-- [ ] T-O01 jsdom harness for `legacy/index.html`: d3 7.9.0 and topojson-client 3.1.0 UMD builds evaluated inside the window in place of the CDN tags; stubs for `fetch` (relative URLs, plus a failing variant), `ResizeObserver`, `scrollIntoView` and reduced-motion `matchMedia`; sized `#map`/`#years` and `innerWidth` for desktop and phone; waits for d3 transitions and async `hashchange`; a fresh JSDOM with a real URL per scenario
-- [ ] T-O02 Boot guard: every scenario except load failure asserts the "did not load" message is absent and the map drew
-- [ ] T-O03 Snapshot extractor (see PRD "What's compared") with style normalization (D-006), and a hashed comparator that reports scenario, id, field and hashes only, never content
-- [ ] T-O04 Scenario list (see PRD), desktop and phone; harness self-test: legacy against legacy is identical, and an injected change is caught and reported without content
+- [x] T-O01 jsdom harness for `legacy/index.html`: d3 7.9.0 and topojson-client 3.1.0 UMD builds evaluated inside the window in place of the CDN tags; stubs for `fetch` (relative URLs, plus a failing variant), `ResizeObserver`, `scrollIntoView` and reduced-motion `matchMedia`; sized `#map`/`#years` and `innerWidth` for desktop and phone; waits for d3 transitions and async `hashchange`; a fresh JSDOM with a real URL per scenario
+- [x] T-O02 Boot guard: every scenario except load failure asserts the "did not load" message is absent and the map drew
+- [x] T-O03 Snapshot extractor (see PRD "What's compared") with style normalization (D-006), and a hashed comparator that reports scenario, id, field and hashes only, never content
+- [x] T-O04 Scenario list (see PRD), desktop and phone; harness self-test: legacy against legacy is identical, and an injected change is caught and reported without content
 
 ## G3 · Data (test-first)
 - [ ] T-D01 `src/data/types.ts` and the lookup tables (ST, STAT, CAT, FAM, MED, CITY, JUMP, state labels), ported verbatim
