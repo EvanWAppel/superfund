@@ -25,7 +25,7 @@ describe("legacy boot", () => {
       expect(p.document.querySelectorAll("#svg path").length).toBeGreaterThan(100);
       expect(p.document.querySelectorAll("#panel .list button").length).toBeGreaterThan(100);
       expect(p.document.querySelectorAll("#years rect").length).toBeGreaterThan(10);
-      expect(p.errors).toEqual([]);
+      expect(p.errors.length).toBe(0);
     }, 20_000);
   }
 
@@ -51,7 +51,26 @@ describe("style normalization (D-006)", () => {
     b.style.color = "#221a00";
     b.style.flex = "12";
     b.style.background = "var(--prop)";
-    expect(normalize(a.outerHTML, p.window)).toBe(normalize(b.outerHTML, p.window));
+    expect(normalize(a, { outer: true })).toBe(normalize(b, { outer: true }));
+    expect(normalize(a, { outer: true }).includes("var(--prop)")).toBe(true);
+  }, 20_000);
+
+  it("keeps var() shorthands, so different colours compare different", async () => {
+    const p = await open(legacyHtml(), { size: "desktop" });
+    const a = p.document.createElement("div");
+    a.setAttribute("style", "background:var(--prop)");
+    const b = p.document.createElement("div");
+    b.setAttribute("style", "background:var(--hot)");
+    expect(normalize(a, { outer: true }) === normalize(b, { outer: true })).toBe(false);
+  }, 20_000);
+
+  it("records namespaces, so an SVG path and an HTML path compare different", async () => {
+    const p = await open(legacyHtml(), { size: "desktop" });
+    const g = p.document.createElement("div");
+    g.append(p.document.createElementNS("http://www.w3.org/2000/svg", "path"));
+    const h = p.document.createElement("div");
+    h.append(p.document.createElement("path"));
+    expect(normalize(g) === normalize(h)).toBe(false);
   }, 20_000);
 });
 
@@ -74,13 +93,22 @@ describe("hashed comparator (D-009)", () => {
     const out = formatDiffs(diffs);
     expect(out).toMatch(/panel/);
     expect(out).toMatch(/[0-9a-f]{8}/);
-    expect(out).not.toContain(original);
-    expect(out).not.toContain("INJECTED");
+    expect(out.includes(original)).toBe(false);
+    expect(out.includes("INJECTED")).toBe(false);
   }, 20_000);
 
   it("compares every markup field structurally", () => {
     expect(MARKUP_FIELDS).toEqual(
-      expect.arrayContaining(["panel", "svg", "stand", "standkey", "fambars", "years", "key"]),
+      expect.arrayContaining([
+        "body",
+        "panel",
+        "svg",
+        "stand",
+        "standkey",
+        "fambars",
+        "years",
+        "key",
+      ]),
     );
   });
 });

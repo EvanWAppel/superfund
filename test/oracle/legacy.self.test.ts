@@ -30,7 +30,19 @@ const NO_OP = new Set([
   "state WA off",
   "zoom in then all",
   "clear filters",
+  "motion: zoom buttons",
 ]);
+// Negative tests: doing nothing is the behavior under test.
+const STILL = new Set([
+  "touch move shows no tooltip",
+  "plain wheel doesn't zoom",
+  "click on empty map",
+]);
+// Whether a click 20 px off a marker lands near a different one depends on the data, so
+// these are compared but not checked for change.
+const EITHER = new Set(["mouse click 20 px off misses", "touch tap 20 px off hits"]);
+// The action logs grow with every step, so leave them out when asking "did the page change?".
+const withoutLogs = ({ transitions: _t, scrolls: _s, ...rest }: Snap): Snap => rest;
 const bootSnap = new Map<string, Promise<Snap>>();
 const bootOf = (size: Size) => {
   const boot = SCENARIOS.find((s) => s.name === "boot");
@@ -38,7 +50,7 @@ const bootOf = (size: Size) => {
   if (!bootSnap.has(size)) {
     bootSnap.set(
       size,
-      run(legacyHtml(), boot, size).then((m) => m.get("end") ?? {}),
+      run(legacyHtml(), boot, size).then((m) => withoutLogs(m.get("end") ?? {})),
     );
   }
   return bootSnap.get(size) as Promise<Snap>;
@@ -54,8 +66,8 @@ for (const size of SIZES_RUN) {
         // Not vacuous: every scenario that should change the page does.
         const base = await bootOf(size);
         const moved = (label: string) =>
-          compareSnaps(name, base, legacy.get(label) ?? {}).length > 0;
-        expect(moved("end")).toBe(!NO_OP.has(name));
+          compareSnaps(name, base, withoutLogs(legacy.get(label) ?? {})).length > 0;
+        if (!EITHER.has(name)) expect(moved("end")).toBe(!NO_OP.has(name) && !STILL.has(name));
         if (NO_OP.has(name) && name !== "boot") {
           expect([...legacy.keys()].filter((l) => l !== "end").some(moved)).toBe(true);
         }

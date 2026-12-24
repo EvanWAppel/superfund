@@ -1,5 +1,5 @@
 // Plays a scenario on a booted page and collects labelled snapshots (T-O02, T-O04).
-import { boot, LOAD_FAILED, type Page, type Size, siteId } from "./harness";
+import { boot, LOAD_FAILED, type Page, type Size, siteEpa, siteId } from "./harness";
 import type { Scenario, Step } from "./scenarios";
 import { type Snap, snapshot } from "./snapshot";
 
@@ -23,6 +23,13 @@ function el(page: Page, sel: string): HTMLElement {
   return e as HTMLElement;
 }
 
+const svg = (page: Page) => el(page, "#svg");
+
+const centre = (page: Page): [number, number] => {
+  const box = el(page, "#map");
+  return [box.clientWidth / 2, box.clientHeight / 2];
+};
+
 /** Screen position of the n-th visible marker, read from its transform. */
 function marker(page: Page, n: number): [number, number] {
   const layer = page.document.querySelectorAll("#svg > g")[1];
@@ -38,53 +45,86 @@ function marker(page: Page, n: number): [number, number] {
 
 async function setHash(page: Page, h: string) {
   const w = page.window;
-  const fired = new Promise<void>((r) => {
-    w.addEventListener("hashchange", () => r(), { once: true });
-    setTimeout(r, 300);
+  const fired = new Promise<void>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("hashchange did not fire within 1 s")), 1000);
+    w.addEventListener(
+      "hashchange",
+      () => {
+        clearTimeout(t);
+        resolve();
+      },
+      { once: true },
+    );
   });
   w.location.hash = h;
   await fired;
   await page.settle();
 }
 
+function setValue(page: Page, id: string, value: string, type: "input" | "change") {
+  const e = el(page, `#${id}`) as HTMLInputElement;
+  e.value = value;
+  e.dispatchEvent(new page.window.Event(type, { bubbles: true }));
+}
+
 async function step(page: Page, s: Step, snaps: Map<string, Snap>, sc: Scenario) {
   const w = page.window;
+  const mouse = (cx: number, cy: number) => ({
+    clientX: cx,
+    clientY: cy,
+    bubbles: true,
+    cancelable: true,
+    // d3-zoom listens for drag moves on event.view; jsdom's window type isn't the DOM lib's.
+    view: w as unknown as Window,
+    button: 0,
+  });
+
   if ("click" in s) el(page, s.click).click();
-  else if ("change" in s) {
-    const e = el(page, `#${s.change[0]}`) as HTMLSelectElement;
-    e.value = s.change[1];
-    e.dispatchEvent(new w.Event("change", { bubbles: true }));
-  } else if ("input" in s) {
-    const e = el(page, `#${s.input[0]}`) as HTMLInputElement;
-    e.value = s.input[1];
-    e.dispatchEvent(new w.Event("input", { bubbles: true }));
-  } else if ("hash" in s) return setHash(page, s.hash);
+  else if ("change" in s) setValue(page, s.change[0], s.change[1], "change");
+  else if ("input" in s) setValue(page, s.input[0], s.input[1], "input");
+  else if ("searchEpa" in s) setValue(page, "q", siteEpa(s.searchEpa), "input");
+  else if ("hash" in s) return setHash(page, s.hash);
   else if ("hashRow" in s) return setHash(page, `#site-${siteId(s.hashRow)}`);
   else if ("resize" in s) return page.resize(page.size === "desktop" ? "phone" : "desktop");
   else if ("hover" in s) {
     const [x, y] = marker(page, s.hover);
-    el(page, "#svg").dispatchEvent(
-      new w.PointerEvent("pointermove", {
-        clientX: x,
-        clientY: y,
-        pointerType: "mouse",
-        bubbles: true,
-      }),
-    );
+    const pointerType = s.touch ? "touch" : "mouse";
+    svg(page).dispatchEvent(new w.PointerEvent("pointermove", { ...mouse(x, y), pointerType }));
   } else if ("mapClick" in s) {
     const [x, y] = marker(page, s.mapClick);
-    el(page, "#svg").dispatchEvent(
-      new w.MouseEvent("click", { clientX: x, clientY: y, bubbles: true }),
+    const init = mouse(x + (s.dx ?? 0), y);
+    svg(page).dispatchEvent(
+      s.touch
+        ? new w.PointerEvent("click", { ...init, pointerType: "touch" })
+        : new w.MouseEvent("click", init),
     );
+  } else if ("emptyClick" in s) {
+    svg(page).dispatchEvent(new w.MouseEvent("click", mouse(1, 1)));
   } else if ("leave" in s) {
-    el(page, "#svg").dispatchEvent(new w.PointerEvent("pointerleave", { pointerType: "mouse" }));
+    svg(page).dispatchEvent(new w.PointerEvent("pointerleave", { pointerType: "mouse" }));
+  } else if ("wheel" in s) {
+    const [x, y] = centre(page);
+    svg(page).dispatchEvent(
+      new w.WheelEvent("wheel", { ...mouse(x, y), deltaY: -120, ctrlKey: s.wheel.ctrl }),
+    );
+    // d3-zoom ends a wheel gesture 150 ms after the last event.
+    await new Promise((r) => setTimeout(r, 200));
+  } else if ("dblclick" in s) {
+    const [x, y] = centre(page);
+    svg(page).dispatchEvent(new w.MouseEvent("dblclick", mouse(x, y)));
+  } else if ("drag" in s) {
+    const [x, y] = centre(page);
+    const [dx, dy] = s.drag;
+    svg(page).dispatchEvent(new w.MouseEvent("mousedown", mouse(x, y)));
+    w.dispatchEvent(new w.MouseEvent("mousemove", mouse(x + dx / 2, y + dy / 2)));
+    w.dispatchEvent(new w.MouseEvent("mousemove", mouse(x + dx, y + dy)));
+    w.dispatchEvent(new w.MouseEvent("mouseup", mouse(x + dx, y + dy)));
   } else if ("snap" in s) {
     guard(page, sc, s.snap);
     snaps.set(s.snap, snapshot(page));
     return;
-  } else if ("eachRow" in s) {
-    const n = page.document.querySelectorAll("#panel .list button").length;
-    for (let i = 0; i < n; i++) {
+  } else if ("rows" in s) {
+    for (let i = s.rows[0]; i < s.rows[1]; i++) {
       el(page, `#panel .list li:nth-child(${i + 1}) button`).click();
       await page.settle();
       guard(page, sc, `row ${i}`);
@@ -103,6 +143,7 @@ export async function run(html: string, sc: Scenario, size: Size): Promise<Map<s
     size,
     ...(hash !== undefined && { hash }),
     ...(sc.failFetch && { failFetch: true }),
+    ...(sc.motion && { motion: true }),
   });
   try {
     const snaps = new Map<string, Snap>();

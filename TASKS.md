@@ -21,6 +21,7 @@ fresh-context review runs before each merge to `main`.
 - [x] T-O02 Boot guard: every scenario except load failure asserts the "did not load" message is absent and the map drew
 - [x] T-O03 Snapshot extractor (see PRD "What's compared") with style normalization (D-006), and a hashed comparator that reports scenario, id, field and hashes only, never content
 - [x] T-O04 Scenario list (see PRD), desktop and phone; harness self-test: legacy against legacy is identical, and an injected change is caught and reported without content
+- [x] T-O05 PR #3 review: cssText style normalization (H1), whole-body and `#svg` outer snapshots (H2), namespaces, transition durations, scroll options, `history.length`, more search and map-gesture scenarios, a motion-on set, loud timeouts, chunked detail panels, the port contract in the PRD
 
 ## G3 · Data (test-first)
 - [ ] T-D01 `src/data/types.ts` and the lookup tables (ST, STAT, CAT, FAM, MED, CITY, JUMP, state labels), ported verbatim

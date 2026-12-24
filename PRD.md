@@ -106,19 +106,30 @@ Changes from the artifact, all chosen in the interview:
   - *Boot guard.* The legacy page's data `.catch` turns *any* boot error into the "did not
     load" message. Every scenario except the load-failure one asserts that the message is
     absent and that the map drew, so a broken stub can't pass unnoticed.
-  - *What's compared.* Count text, list and detail markup, chip `aria-pressed`, select values,
-    the location hash, focus, `#panel.open`, the legend, chart markup, each marker's order,
-    visibility and transform, outlines, the halo, label visibility, the tooltip text and
-    position, and the zoom transform. Markup is normalized before comparison: `style`
-    attributes come out and each element's `el.style` declarations are compared as parsed
-    values instead (D-006), and the port's added classes are mapped back to the legacy inline
-    values.
-  - *Scenarios,* at a desktop size (1280 window, map 880×700) and a phone size (390 window,
-    map 390×560): boot; every state chip, on and off; every status, site type, contaminant
-    group and owner value; a few searches, including no-match; combined filters; Clear
-    filters; every one of the 220 detail panels; deep links on load and on `hashchange`,
-    including an unknown id; Back; contaminant-bar clicks; jump, state, zoom and All buttons;
-    map hover and click; a map resize; and the load failure.
+  - *What's compared.* The whole body with scripts removed (static copy, labels, aria
+    attributes), the title, count text, list and detail markup, chip `aria-pressed`, select
+    values, the location hash and `history.length`, focus, `#panel.open`, the legend, chart
+    markup, the map SVG including its own `viewBox` and cursor, each marker's order,
+    visibility and transform, outlines, the halo, label visibility, the tooltip, the
+    duration of every map transition each action schedules, and every `scrollIntoView` call
+    with its options. Markup is normalized before comparison: `style` attributes become their
+    sorted `cssText` declarations (which keep `var()` shorthands, D-006), and every non-HTML
+    element is tagged with its namespace.
+  - *Scenarios,* at a desktop size (1280 window, map 880×656) and a phone size (390 window,
+    map 390×557): boot; every state chip, on and off; every status, site type, contaminant
+    group and owner value; searches, including mixed case, padded, state-name, contaminant-
+    group, EPA-id and no-match queries; combined filters; Clear filters; every one of the 220
+    detail panels, in chunks; deep links on load and on `hashchange`, including an unknown
+    id; Back; contaminant-bar clicks; jump, state, zoom and All buttons; mouse and touch
+    hover and click, including near-misses and empty space; plain and Ctrl wheel,
+    double-click, drag and the pan clamp; resizes, including with a site selected; the load
+    failure; and a set run with reduced motion off.
+  - *Port contract,* so a faithful port can be judged by these stubs (PR #3 review): it
+    measures the map and chart with `clientWidth`/`clientHeight` and the window with
+    `innerWidth`, as legacy does; it fetches `sites.json` and `geo.json` by relative URL; it
+    reads reduced motion through `matchMedia`; it writes dynamic styles through `el.style`
+    (D-006), so no class mapping is needed; and it boots in the harness as an IIFE bundle
+    inlined into the built page.
 - **Hosting:** an assets-only Cloudflare Worker configured in `wrangler.jsonc` (assets from
   `dist/`), built and deployed by Workers Builds: `pnpm build`, then `npx wrangler deploy` on
   `main`. Other branches get preview URLs on `workers.dev`, so the `workers.dev` origin stays on.
