@@ -29,10 +29,10 @@ fresh-context review runs before each merge to `main`.
 - [x] T-D03 PR #4 review: order-aware table tests, stricter `isSite` (codes and flags), true byte equality, quiet JSON parse, deep-frozen tuples
 
 ## G4 · Model (test-first, checked against legacy internals)
-- [ ] T-M01 Search text, `hit` filter, counts and count text
-- [ ] T-M02 Dates, timeline, score gauge, detail fields
-- [ ] T-M03 Marker path and paint, city- and state-label visibility, fit-to-bounds transform
-- [ ] T-M04 Chart aggregates: status stack, contaminant bars, sites per year
+- [x] T-M01 Search text, `hit` filter, counts and count text
+- [x] T-M02 Dates, timeline, score gauge, detail fields
+- [x] T-M03 Marker path and paint, city- and state-label visibility, fit-to-bounds transform
+- [x] T-M04 Chart aggregates: status stack, contaminant bars, sites per year
 
 ## G5 · UI (test-first, against the differential suite)
 - [ ] T-U01 Port the CSS verbatim; `index.html` shell; inline `style=""` attributes become classes or CSSOM writes (strict CSP)
