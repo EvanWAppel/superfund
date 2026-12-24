@@ -22,6 +22,11 @@ describe("Worker config (D-003)", () => {
     expect(cfg.assets?.directory).toBe("./dist");
   });
 
+  it("closes workers.dev and preview URLs, leaving the custom domain as the only address", () => {
+    expect(cfg.workers_dev).toBe(false);
+    expect(cfg.preview_urls).toBe(false);
+  });
+
   it("has no Worker script, so _headers applies to every response", () => {
     expect(cfg.main).toBeUndefined();
     expect(cfg.assets?.run_worker_first).toBeUndefined();
