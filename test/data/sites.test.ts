@@ -1,21 +1,32 @@
 // @vitest-environment node
 // Shape and consistency checks on the frozen data (D-004, T-D02). Assertions compare counts
 // and booleans only, so a failure never prints a site record.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CAT, FAM, MED, ST, STAT } from "../../src/data/tables";
 import { isGeo, isSite } from "../../src/data/types";
-import { read } from "../helpers/paths";
+import { read, root } from "../helpers/paths";
 
-const sites: unknown[] = JSON.parse(read("public/sites.json"));
-const geo: unknown = JSON.parse(read("public/geo.json"));
+// A JSON SyntaxError quotes the text around the fault, which would print record content.
+const quietParse = (path: string): unknown => {
+  try {
+    return JSON.parse(read(path));
+  } catch {
+    throw new Error(`${path} is not valid JSON`);
+  }
+};
+const bytes = (path: string) => readFileSync(resolve(root, path));
+const sites = quietParse("public/sites.json") as unknown[];
+const geo = quietParse("public/geo.json");
 const typed = sites.filter(isSite);
 const count = (f: (s: (typeof typed)[number]) => boolean) => typed.filter(f).length;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 describe("public data", () => {
   it("is byte-identical to the legacy files", () => {
-    expect(read("public/sites.json") === read("legacy/sites.json")).toBe(true);
-    expect(read("public/geo.json") === read("legacy/geo.json")).toBe(true);
+    expect(bytes("public/sites.json").equals(bytes("legacy/sites.json"))).toBe(true);
+    expect(bytes("public/geo.json").equals(bytes("legacy/geo.json"))).toBe(true);
   });
 
   it("has 220 well-typed sites: 166 listed, 7 proposed, 47 removed, as the page says", () => {
@@ -40,6 +51,20 @@ describe("public data", () => {
     expect(new Set(typed.map((s) => s.id)).size).toBe(220);
     expect(new Set(typed.map((s) => s.epa)).size).toBe(220);
     expect(count((s) => !/^\d+$/.test(s.id))).toBe(0);
+  });
+
+  it("rejects records with unknown codes or flags", () => {
+    const base = typed[0] as object;
+    for (const bad of [
+      { st: "AZ" },
+      { s: "X" },
+      { cat: "Z" },
+      { fed: 2 },
+      { part: true },
+      { alt: 0 },
+    ]) {
+      expect(isSite({ ...base, ...bad })).toBe(false);
+    }
   });
 
   it("has fed and part flags of 0 or 1 and dates that are empty or ISO", () => {

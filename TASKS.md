@@ -26,6 +26,7 @@ fresh-context review runs before each merge to `main`.
 ## G3 · Data (test-first)
 - [x] T-D01 `src/data/types.ts` and the lookup tables (ST, STAT, CAT, FAM, MED, CITY, JUMP, state labels), ported verbatim
 - [x] T-D02 Copy `sites.json`/`geo.json` to `public/`; shape and consistency tests (counts, codes, unique IDs, outlines, bounds, byte equality with `legacy/`)
+- [x] T-D03 PR #4 review: order-aware table tests, stricter `isSite` (codes and flags), true byte equality, quiet JSON parse, deep-frozen tuples
 
 ## G4 · Model (test-first, checked against legacy internals)
 - [ ] T-M01 Search text, `hit` filter, counts and count text

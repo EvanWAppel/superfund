@@ -2,6 +2,8 @@
 // it sets the order of select options, state chips, contaminant bars and the legend.
 
 const freeze = <T extends object>(o: T): Readonly<T> => Object.freeze(o);
+const freezeRows = <T extends readonly unknown[]>(rows: T[]): readonly T[] =>
+  Object.freeze(rows.map((r) => Object.freeze(r)));
 
 export type StateCode = "CA" | "ID" | "NV" | "OR" | "WA";
 export type StatusCode = "F" | "P" | "D";
@@ -62,7 +64,7 @@ export const MED: Readonly<Record<string, string>> = freeze({
 
 /** [name, lat, lon, tier]: tier 1 shows first; higher tiers need more zoom. */
 export type City = readonly [name: string, lat: number, lon: number, tier: 1 | 2 | 3 | 4];
-export const CITY: readonly City[] = freeze([
+export const CITY: readonly City[] = freezeRows([
   ["Seattle", 47.61, -122.33, 1],
   ["Spokane", 47.66, -117.43, 1],
   ["Portland", 45.52, -122.68, 1],
@@ -98,7 +100,7 @@ export const CITY: readonly City[] = freeze([
 
 /** [label, west, south, east, north] */
 export type Jump = readonly [label: string, w: number, s: number, e: number, n: number];
-export const JUMP: readonly Jump[] = freeze([
+export const JUMP: readonly Jump[] = freezeRows([
   ["Puget Sound", -123.1, 47, -121.9, 48],
   ["Portland", -123.1, 45.3, -122.2, 45.85],
   ["Silicon Valley", -122.2, 37.2, -121.7, 37.48],
@@ -108,7 +110,7 @@ export const JUMP: readonly Jump[] = freeze([
 
 /** [name, lat, lon] for the large state names drawn on the map. */
 export type StateLabel = readonly [name: string, lat: number, lon: number];
-export const STATE_LABELS: readonly StateLabel[] = freeze([
+export const STATE_LABELS: readonly StateLabel[] = freezeRows([
   ["Washington", 48.15, -120.3],
   ["Oregon", 43.7, -120.4],
   ["Idaho", 44.4, -114.6],

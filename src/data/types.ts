@@ -1,7 +1,7 @@
 // Shapes of the two frozen data files (D-004), with runtime guards used by the data tests
 // and at load time.
 import type { Topology } from "topojson-specification";
-import type { CategoryCode, StateCode, StatusCode } from "./tables";
+import { CAT, type CategoryCode, ST, STAT, type StateCode, type StatusCode } from "./tables";
 
 /** "YYYY-MM-DD", or "" when the event hasn't happened. */
 export type IsoDate = string;
@@ -69,7 +69,12 @@ export function isSite(v: unknown): v is Site {
     STRINGS.every((k) => typeof v[k] === "string") &&
     NUMBERS.every((k) => typeof v[k] === "number") &&
     (v.score === null || typeof v.score === "number") &&
-    (v.alt === undefined || v.alt === 1)
+    (v.alt === undefined || v.alt === 1) &&
+    (v.fed === 0 || v.fed === 1) &&
+    (v.part === 0 || v.part === 1) &&
+    Object.hasOwn(ST, v.st as string) &&
+    Object.hasOwn(STAT, v.s as string) &&
+    Object.hasOwn(CAT, v.cat as string)
   );
 }
 

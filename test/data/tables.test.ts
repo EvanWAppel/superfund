@@ -22,7 +22,8 @@ describe("lookup tables match legacy", () => {
     ["CITY", CITY],
     ["JUMP", JUMP],
   ])("%s", (name, table) => {
-    expect(table).toEqual(legacyConst(name));
+    // Entries, not toEqual on the objects: key order sets option, chip and bar order.
+    expect(Object.entries(table)).toEqual(Object.entries(legacyConst(name) as object));
   });
 
   it("state labels", () => {
@@ -36,9 +37,10 @@ describe("lookup tables match legacy", () => {
     expect(Object.keys(ST)).toEqual(["CA", "ID", "NV", "OR", "WA"]);
   });
 
-  it("is frozen", () => {
+  it("is frozen, tuples included", () => {
     for (const t of [ST, STAT, CAT, FAM, MED, CITY, JUMP, STATE_LABELS]) {
       expect(Object.isFrozen(t)).toBe(true);
     }
+    for (const row of [...CITY, ...JUMP, ...STATE_LABELS]) expect(Object.isFrozen(row)).toBe(true);
   });
 });
