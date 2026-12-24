@@ -1,0 +1,46 @@
+# Written by `sys new` on creation. Format: ~/Documents/_system/docs/project-toml.md
+
+[project]
+name = "superfund"
+group = "portfolio/interactive"
+kind = "site"
+status = "active"
+repo = "EvanWAppel/superfund"
+visibility = "public"
+on_site = false
+verified = true
+
+[deploy]
+host = "none"
+services = []
+domain = ""
+origin_urls_closed = "n/a"
+
+[auth]
+scheme = "none"
+access_list = "n/a"
+target = "none"
+
+[data]
+db = "none"
+
+[demo]
+status = "none"
+url = ""
+path = ""
+
+[keys]
+paid = []
+isolated = "n/a"
+spend_cap = "n/a"
+
+[platform]
+done = []
+
+[meta]
+description = "Map of the 220 Superfund sites in California, Idaho, Nevada, Oregon and Washington, with each site's history, hazard score and contaminants"
+
+[commands]
+setup = "uv sync"
+test = "uv run pytest -q"
+lint = "uv run ruff check ."
