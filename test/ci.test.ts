@@ -1,10 +1,6 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { root } from "./helpers/paths";
-
-const read = (p: string) => readFileSync(resolve(root, p), "utf8");
+import { read } from "./helpers/paths";
 
 describe("CI workflow", () => {
   it("pins pnpm exactly once, in packageManager", () => {
@@ -15,8 +11,8 @@ describe("CI workflow", () => {
     expect(pkg.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
     expect(pkg.devEngines).toBeUndefined();
     expect(read(".github/workflows/ci.yml")).not.toMatch(/^\s+version:/m);
-    const lock = read("pnpm-lock.yaml").match(/'@pnpm\/exe':\s+specifier: \S+\s+version: (\S+)/);
-    if (lock) expect(pkg.packageManager).toBe(`pnpm@${lock[1]}`);
+    // The lockfile must not carry a second pnpm pin of its own (federal-budget has a stale one).
+    expect(read("pnpm-lock.yaml")).not.toContain("packageManagerDependencies");
   });
 
   it("pins every action to a full commit SHA", () => {
