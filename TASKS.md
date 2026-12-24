@@ -24,8 +24,8 @@ fresh-context review runs before each merge to `main`.
 - [x] T-O05 PR #3 review: cssText style normalization (H1), whole-body and `#svg` outer snapshots (H2), namespaces, transition durations, scroll options, `history.length`, more search and map-gesture scenarios, a motion-on set, loud timeouts, chunked detail panels, the port contract in the PRD
 
 ## G3 · Data (test-first)
-- [ ] T-D01 `src/data/types.ts` and the lookup tables (ST, STAT, CAT, FAM, MED, CITY, JUMP, state labels), ported verbatim
-- [ ] T-D02 Copy `sites.json`/`geo.json` to `public/`; shape and consistency tests (counts, codes, unique IDs, outlines, bounds, byte equality with `legacy/`)
+- [x] T-D01 `src/data/types.ts` and the lookup tables (ST, STAT, CAT, FAM, MED, CITY, JUMP, state labels), ported verbatim
+- [x] T-D02 Copy `sites.json`/`geo.json` to `public/`; shape and consistency tests (counts, codes, unique IDs, outlines, bounds, byte equality with `legacy/`)
 
 ## G4 · Model (test-first, checked against legacy internals)
 - [ ] T-M01 Search text, `hit` filter, counts and count text
