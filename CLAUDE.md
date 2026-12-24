@@ -4,17 +4,17 @@
 Map of the 220 Superfund sites in California, Idaho, Nevada, Oregon and Washington, with each site's history, hazard score and contaminants
 
 prime directive: don't do anything you're unclear about ask me about it.
-use uv
-run python tools with uv run python
-do not edit pyproject.toml dependencies directly
-use uv add LIB or uv add --dev LIB
-use pytest to implement tdd
-use pytest fixtures in conftest.py to DRY
-use ruff to lint
-use ty to typecheck
+This is a TypeScript project (D-001); it overrides the portfolio's Python defaults.
+use pnpm; add deps with pnpm add LIB or pnpm add -D LIB, never by editing package.json by hand
+use vitest to implement tdd (jsdom for DOM tests)
+use shared setup in test/helpers to DRY
+use biome to lint and format
+use tsc --noEmit to typecheck
 use prek for precommits
-use logging to help ai debug
+use console.debug to help ai debug
 do not hide or wrap errors.
+never edit anything in legacy/: it is the golden-master oracle (D-002)
+never open or "correct" the site records in sites.json/geo.json: Evan inspects the data (D-004)
 
 <!-- factotum:blocked-protocol -->
 **Blockers → `BLOCKED.md` (system standard).** Anything only Evan can resolve — a credential, a deploy, external access, or a decision — goes in a root `BLOCKED.md`: one `- [ ]` per blocker, prefixed 🔴 blocking / 🟡 nice-to-have, **each with the specific steps a human takes to unblock it** (the action, where, any URL / path / env-var). Security-related blockers carry `[sec]` right after the emoji (`- [ ] 🔴 [sec] …`). _system's blocked-router scans every `BLOCKED.md` under `~/Documents` and mirrors open items into Evan's todo dashboard, so nothing waits on him invisibly. Keep the file even when nothing is blocked — heading plus "nothing blocked right now" and zero `- [ ]` lines. Full rule: Evan's global `~/.claude/CLAUDE.md`.

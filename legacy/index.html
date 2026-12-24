@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Western Superfund sites</title>
+<meta name="claude:search" content="Interactive map of 220 federal Superfund hazardous-waste sites in California, Idaho, Nevada, Oregon and Washington. Filter by state, status, site type or contaminant, click a site for its history, hazard score and dates, then read how the program works. White map on a deep green ground with orange markers; also an EPA National Priorities List explorer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#154f4d,#0b2f2e);--seaink:#f3faf6;--deep:light-dark(#154f4d,#2f8780);--land:light-dark(#fbfcf8,#1d3432);--far:light-dark(#c9d8d0,#122624);--line:light-dark(#a9bcb3,#46625e);--cty:light-dark(#dbe4dd,#2b4643);
+--bg:light-dark(#fff,#101b1a);--ink:light-dark(#14201f,#e9f1ed);--soft:light-dark(#4b5d5a,#a5b8b2);--rule:light-dark(#d5dfda,#2d4340);--pale:light-dark(#e6efe9,#1a2c2a);
+--hot:light-dark(#d93a0b,#ff6a35);--prop:light-dark(#f0b400,#ffc928);--done:light-dark(#4c8a83,#7fbdb4);--ring:light-dark(#fff,#0c1514);--link:light-dark(#0d5f5a,#7fd3c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:var(--link)}
+h1{font-size:clamp(29px,3.2vw,42px);line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.1;font-weight:800;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--prop);outline-offset:2px}
+.band{padding:clamp(32px,5vw,68px) max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--sea);color:var(--seaink);padding:22px max(16px,2.4vw) 18px;display:grid;gap:8px}
+header p{max-width:118ch}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:min(82vh,800px);min-height:600px}
+.map{position:relative;background:var(--sea);overflow:hidden}
+.map svg{display:block;width:100%;height:100%;touch-action:pan-x pan-y;cursor:grab}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoom button,.jump button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;min-height:44px;font-weight:600;cursor:pointer}
+.zoom button{width:44px;font-size:22px;line-height:1}
+.jump{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.jump button{padding:6px 12px;font-size:14px}
+.key{position:absolute;left:8px;top:8px;background:var(--sea);padding:6px 10px;border-radius:6px;color:var(--seaink);font-size:14px;display:grid;gap:4px;list-style:none;margin:0}
+.key svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;display:inline}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:5px;font-size:14px;font-weight:600;max-width:240px;line-height:1.25}
+.tip[hidden]{display:none}
+.city{font-size:13px;fill:var(--soft);paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}
+.stl{font-size:15px;font-weight:800;fill:var(--soft);opacity:.75;pointer-events:none;text-anchor:middle}
+.side{display:flex;flex-direction:column;border-inline-start:1px solid var(--rule);overflow:hidden}
+.filters{padding:14px 16px;display:grid;gap:10px;border-bottom:1px solid var(--rule);background:var(--pale)}
+.filters input[type=search],.filters select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 10px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1 0 auto;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--sea);color:var(--seaink);border-color:var(--sea)}
+.count{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.plain{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--link);min-height:44px;padding:0 4px;font-weight:600}
+.scrolly{overflow-y:auto;flex:1}
+.list{list-style:none;margin:0;padding:0}
+.list button{display:grid;grid-template-columns:18px 1fr;gap:8px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 16px;cursor:pointer;line-height:1.3;min-height:44px}
+.list button:hover{background:var(--pale)}
+.list b{font-weight:600}.list small{display:block;color:var(--soft);font-size:14px}
+.list svg{width:16px;height:16px;margin-top:2px}
+.det{padding:6px 16px 22px;display:grid;gap:14px}
+.det h3{font-size:24px;line-height:1.15}
+.stat{display:inline-block;padding:4px 10px;border-radius:5px;font-weight:600;font-size:14px;justify-self:start}
+.stat.F{background:var(--hot);color:light-dark(#fff,#1a0c05)}.stat.P{background:var(--prop);color:#221a00}.stat.D{background:var(--done);color:light-dark(#fff,#06201d)}
+.det dl{display:grid;grid-template-columns:8.6em 1fr;gap:6px 10px;margin:0;font-size:15px}
+.det dt{color:var(--soft)}.det dd{margin:0}
+.gauge{position:relative;height:12px;background:var(--rule);border-radius:3px;margin-top:4px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--hot);border-radius:3px}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);left:28.5%}
+.note{font-size:14px;color:var(--soft)}
+.tl{list-style:none;margin:0;padding:0;border-inline-start:3px solid var(--done);display:grid;gap:6px}
+.tl li{padding-inline-start:12px;font-size:15px}.tl b{display:inline-block;min-width:7.4em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.lead{font-size:18px;max-width:66ch;margin-top:12px}
+.stack{display:flex;height:84px;margin:24px 0 0;border-radius:4px;overflow:hidden}
+.stack div{display:grid;place-content:center;text-align:center;font-weight:800;font-size:26px;line-height:1}
+.under{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;margin-top:18px}
+.under b{display:block}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px}
+.bars{display:grid;gap:8px;margin-top:18px}
+.bars button{display:grid;grid-template-columns:minmax(0,13em) 1fr 2.4em;gap:10px;align-items:center;background:none;border:0;padding:4px 0;cursor:pointer;text-align:start;min-height:44px;line-height:1.25}
+.bars span i{display:block;height:20px;background:var(--hot);border-radius:0 3px 3px 0}
+.bars button:hover i{filter:brightness(.88)}
+.bars b{text-align:end}
+.years{display:block;width:100%;height:250px;margin-top:16px}
+.years text{font-size:13px;fill:var(--soft)}
+.dark{background:var(--sea);color:var(--seaink)}.dark a{color:#a9ece2}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px}
+.steps li{border-top:4px solid var(--prop);padding-top:12px}
+.steps b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 24px;margin-top:26px}
+.nums b{display:block;font-size:clamp(30px,4vw,46px);line-height:1;font-weight:800;margin-bottom:6px}
+.hist{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.hist li{display:grid;grid-template-columns:3.6em 1fr;gap:12px}.hist b{color:var(--hot);font-size:18px}
+.foot{background:var(--pale);font-size:15px}.foot p{max-width:90ch;margin-top:10px}
+@media(max-width:940px){.app{display:block;height:auto}.map{height:min(66vh,560px)}.side{border:0;overflow:visible}.key{display:flex;gap:16px;background:none}.zoom{top:44px}.scrolly{max-height:460px;flex:none}.scrolly.open{max-height:none}}
+.jump::-webkit-scrollbar{display:none}@media(max-width:760px){.jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;left:0;right:0;max-width:none;padding-inline:12px}.jump button{flex:none}.cols{grid-template-columns:minmax(0,1fr)}.steps,.nums,.under{grid-template-columns:repeat(2,minmax(0,1fr))}.bars button{grid-template-columns:minmax(0,9.5em) 1fr 2.2em}.jump button{font-size:13px;padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>The West’s 220 Superfund sites, and what went wrong at each</h1>
+<p>Every Superfund National Priorities List site in California, Idaho, Nevada, Oregon and Washington: 166 on the list, 7 proposed and 47 cleaned up enough to be removed. Choose a marker to see what happened there. Drag to move the map, and pinch or hold Ctrl or ⌘ while scrolling to zoom.</p>
+</header>
+<main>
+<section class="app" aria-label="Site map">
+<div class="map" id="map">
+<svg id="svg" role="group" aria-label="Map of Superfund sites. The list beside it holds the same sites."></svg>
+<ul class="key" id="key"></ul>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show all five states" style="font-size:14px">All</button></div>
+<div class="jump" id="jump"></div>
+<div class="tip" id="tip" hidden></div>
+</div>
+<div class="side">
+<div class="filters" id="filters">
+<input id="q" type="search" placeholder="Search name, city, county or chemical" aria-label="Search sites">
+<div class="chips" id="states" role="group" aria-label="State"></div>
+<div class="two"><select id="status" aria-label="Status"><option value="">Any status</option><option value="F">On the list</option><option value="P">Proposed</option><option value="D">Removed from list</option></select>
+<select id="cat" aria-label="Site type"><option value="">Any site type</option></select>
+<select id="fam" aria-label="Contaminant"><option value="">Any contaminant</option></select>
+<select id="fed" aria-label="Owner"><option value="">Any owner</option><option value="1">Federal facility</option><option value="0">Not federal</option></select></div>
+<div class="count"><span id="count" aria-live="polite">Loading sites…</span><button class="plain" id="reset">Clear filters</button></div>
+</div>
+<div class="scrolly" id="panel"></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Half of the listed sites have their cleanup systems built</h2>
+<p class="lead">“Construction complete” means the physical work, such as caps, pumps and treatment plants, is in place. It does not mean the site is clean. Groundwater treatment can run for decades afterward.</p>
+<div class="stack" id="stand" aria-hidden="true"></div>
+<div class="under" id="standkey"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="cols">
+<div><h2>Metals and solvents are the most common contaminants</h2>
+<p class="note" style="margin-top:8px">Sites where each group appears in EPA records. Most sites have several. Choose a bar to filter the map.</p>
+<div class="bars" id="fambars"></div></div>
+<div><h2>Most sites were listed by 1990</h2>
+<p class="note" style="margin-top:8px">Five-state sites added to the list each year, including those since removed.</p>
+<svg class="years" id="years" role="img" aria-label="Bar chart of sites listed per year from 1983 to 2025, peaking at 36 in 1990"></svg>
+<h3 style="margin-top:22px">Reading the chemical names</h3>
+<p style="margin-top:8px"><b>TCE and PCE</b> are degreasing and dry-cleaning solvents that sink into groundwater and travel. <b>PCBs</b> are old electrical-equipment oils. <b>PAHs</b> come from creosote, coal tar and burning. <b>DCE, DCA, TCA</b> and vinyl chloride are related solvents or what solvents break down into. <b>RDX and TNT</b> are explosives.</p></div>
+</div>
+</section>
+
+<section class="band dark">
+<h2>What Superfund is</h2>
+<p class="lead">Superfund is the everyday name for CERCLA, the Comprehensive Environmental Response, Compensation and Liability Act. Congress passed it in 1980 after toxic dumps such as Love Canal in New York and the Valley of the Drums in Kentucky became national news. It lets the Environmental Protection Agency (EPA) clean up the country’s most contaminated places and make the parties responsible do the work or pay for it.</p>
+<ol class="steps">
+<li><b>Assess</b>EPA reviews the site’s history, visits, and decides whether it needs urgent action or more study.</li>
+<li><b>Score and list</b>The Hazard Ranking System rates it from 0 to 100. A score of 28.50 or more can put it on the National Priorities List.</li>
+<li><b>Investigate</b>Teams map the contamination, judge the risks and compare cleanup options.</li>
+<li><b>Decide</b>EPA publishes a plan, takes public comment, then signs a Record of Decision.</li>
+<li><b>Design and build</b>Engineers draw up the remedy and carry it out.</li>
+<li><b>Construction complete</b>All physical work is in place, even if cleanup levels have not been met.</li>
+<li><b>Watch</b>Monitoring, regular reviews and limits on land or water use keep the remedy working.</li>
+<li><b>Remove from the list</b>Once cleanup goals are met, EPA deletes the site. Reuse can start at any stage.</li>
+</ol>
+<div class="nums">
+<div><b>1,337</b>sites on the national list on October 1, 2026</div>
+<div><b>466</b>sites removed since the program began, with 37 more proposed for listing</div>
+<div><b>78 million</b>people living within 3 miles of one of 1,881 Superfund sites, about 23% of the country (2023 estimate)</div>
+<div><b>$52.5 billion</b>in cleanup commitments and costs recovered through enforcement since 1980</div>
+</div>
+</section>
+
+<section class="band">
+<div class="cols">
+<div><h2>Who pays</h2>
+<p class="lead">The polluter, when one can be found and can pay. Responsible parties either do the cleanup or reimburse the government. When no one can pay, federal money covers it.</p>
+<ul class="hist">
+<li><b>1980</b><span>Congress creates a trust fund, supplied by taxes on petroleum and chemicals. It gave Superfund its name.</span></li>
+<li><b>1995</b><span>All the Superfund taxes expire at the end of the year.</span></li>
+<li><b>2021</b><span>The infrastructure law adds $3.5 billion and revives the chemical tax, from July 2022 through 2031.</span></li>
+<li><b>2023</b><span>The Inflation Reduction Act’s petroleum tax takes effect, at 16.4 cents a barrel, adjusted for inflation.</span></li>
+</ul></div>
+<div><h2>What the map can’t tell you</h2>
+<p class="lead">A marker near your home is not a measure of your risk. That depends on whether you can come into contact with the contamination.</p>
+<p style="margin-top:14px">Scores were set at listing and are not updated as cleanup goes on, so a high score can belong to a site that is now well controlled. Scores also decide who gets on the list, not who goes first.</p>
+<p style="margin-top:14px">The map covers the National Priorities List only. EPA and the states handle many other contaminated places in other programs.</p>
+<p style="margin-top:14px">For current conditions, open a site’s EPA profile and read its “Health &amp; Environment” page. The profile also names the EPA staff who answer questions about that site.</p></div>
+</div>
+</section>
+
+<footer class="band foot">
+<h3>Sources and limits</h3>
+<p>Names, locations, scores, dates and status come from EPA’s <a href="https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Superfund_National_Priorities_List_(NPL)_Sites_with_Status_Information/FeatureServer/0">National Priorities List layer</a>, last updated December 15, 2026 and read on December 23, 2026. This page is a snapshot and does not update itself.</p>
+<p>Site types and contaminants come from EPA’s <a href="https://www.epa.gov/superfund/superfund-data-and-reports">Superfund data reports</a>, which cover cleanup decisions through fiscal year 2024. For 19 sites missing from those files, they were filled in from EPA site summaries or general knowledge, and each is marked. The short descriptions were written by Claude from EPA text, so check the EPA profile before relying on one.</p>
+<p>Markers are single points, and EPA rounds some of them. Outlines appear for 20 large sites and are heavily simplified. Program facts: EPA on <a href="https://www.epa.gov/superfund/what-superfund">what Superfund is</a>, <a href="https://www.epa.gov/superfund/superfund-cleanup-process">the cleanup process</a>, <a href="https://www.epa.gov/superfund/npl-site-totals-status-and-milestone">national totals</a>, <a href="https://www.epa.gov/superfund/superfund-remedial-annual-accomplishments-metrics-fiscal-year-2025">fiscal 2025 results</a> and <a href="https://www.epa.gov/system/files/documents/2023-08/FY22%20Population%20Estimates%20Superfund%20Final.pdf">nearby population</a>; the Congressional Research Service on <a href="https://www.everycrsreport.com/files/2025-02-14_IF11982_f861c19199284095a78140264e255b5f734b2f6a.html">Superfund taxes</a>.</p>
+</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ST={CA:'California',ID:'Idaho',NV:'Nevada',OR:'Oregon',WA:'Washington'};
+const STAT={F:'On the National Priorities List',P:'Proposed for the list',D:'Removed from the list'};
+const CAT={M:'Manufacturing and processing',I:'Mining',R:'Recycling',W:'Waste management',O:'Groundwater plumes, bases and other'};
+const FAM={m:'Metals',s:'Chlorinated solvents',b:'Petroleum and benzene',p:'PAHs and wood preservatives',c:'PCBs',q:'Pesticides',g:'Mercury',d:'Dioxins and furans',r:'Radioactive material',a:'Asbestos',l:'Perchlorate',e:'Explosives',f:'PFAS'};
+const MED={S:'soil',G:'groundwater',D:'sediment',W:'solid waste',U:'surface water',V:'soil gas',A:'air',B:'buildings',L:'leachate or liquid waste',F:'landfill gas',H:'fish and shellfish',N:'free chemical liquids'};
+const CITY=[['Seattle',47.61,-122.33,1],['Spokane',47.66,-117.43,1],['Portland',45.52,-122.68,1],['Boise',43.62,-116.2,1],['Reno',39.53,-119.81,1],['Las Vegas',36.17,-115.14,1],['Sacramento',38.58,-121.49,1],['San Francisco',37.77,-122.42,1],['Fresno',36.74,-119.79,1],['Los Angeles',34.05,-118.24,1],['San Diego',32.72,-117.16,1],['Eugene',44.05,-123.09,2],['Yakima',46.6,-120.51,2],['Pocatello',42.87,-112.45,2],['Redding',40.59,-122.39,2],['Medford',42.33,-122.87,2],['Bakersfield',35.37,-119.02,2],['San Jose',37.34,-121.89,3],['Oakland',37.8,-122.27,3],['Tacoma',47.25,-122.44,3],['Bellingham',48.75,-122.48,3],['Stockton',37.96,-121.29,3],['Riverside',33.95,-117.4,3],['Richland',46.29,-119.28,3],['Bremerton',47.57,-122.63,3],['Elko',40.83,-115.76,2],['Coeur d’Alene',47.68,-116.78,3],['Monterey',36.6,-121.89,3],['Palo Alto',37.44,-122.14,4],['Anaheim',33.84,-117.91,4],['Pasadena',34.15,-118.14,4]];
+const JUMP=[['Puget Sound',-123.1,47,-121.9,48],['Portland',-123.1,45.3,-122.2,45.85],['Silicon Valley',-122.2,37.2,-121.7,37.48],['Los Angeles',-118.6,33.6,-117.2,34.4],['Spokane and Silver Valley',-118.4,47.2,-115.9,48.1]];
+const pt=(s,r)=>s=='P'?`M0 ${-r*1.25}L${r*1.25} 0L0 ${r*1.25}L${-r*1.25} 0Z`:`M${-r} 0a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const paint=s=>s=='F'?'fill="var(--hot)" stroke="var(--ring)" stroke-width="1.3"':s=='P'?'fill="var(--prop)" stroke="#221a00" stroke-width="1.3"':'fill="var(--land)" stroke="var(--done)" stroke-width="2.6"';
+const mark=s=>`<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="${pt(s,5.5)}" ${paint(s)}/></svg>`;
+const day=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';
+let sites=[],f={q:'',st:'',status:'',cat:'',fam:'',fed:'',sel:''},draw=()=>{},flyTo=()=>{},ready=false;
+const opt=(id,o)=>$(id).insertAdjacentHTML('beforeend',Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+opt('cat',CAT);opt('fam',FAM);
+$('states').innerHTML=Object.entries(ST).map(([k,v])=>`<button data-st="${k}" aria-pressed="false" aria-label="${v}">${k}</button>`).join('');
+$('key').innerHTML=[['F','On the list'],['P','Proposed'],['D','Removed']].map(([k,v])=>`<li>${mark(k)}${v}</li>`).join('');
+$('jump').innerHTML=JUMP.map((j,i)=>`<button data-j="${i}">${j[0]}</button>`).join('');
+const hit=s=>(!f.st||s.st==f.st)&&(!f.status||s.s==f.status)&&(!f.cat||s.cat==f.cat)&&(!f.fam||s.fam.includes(f.fam))&&(f.fed===''||s.fed==f.fed)&&(!f.q||f.q.toLowerCase().split(/\s+/).every(w=>s.hay.includes(w)));
+
+function list(){
+ const v=sites.filter(hit);
+ $('panel').classList.remove('open');
+ $('panel').innerHTML=v.length?'<ul class="list">'+v.map(s=>`<li><button data-id="${esc(s.id)}">${mark(s.s)}<span><b>${esc(s.name)}</b><small>${esc(s.city)}, ${esc(s.st)}</small></span></button></li>`).join('')+'</ul>':'<p style="padding:20px 16px">No sites match all of these filters. Clear one to widen the search.</p>';
+}
+function detail(s){
+ const tl=[['Proposed',s.prop],['Listed',s.list],['Construction complete',s.cc],['Removed',s.dele]].filter(x=>x[1]).sort((a,b)=>a[1]<b[1]?-1:1);
+ const score=s.score==null?'<p class="note">EPA’s layer gives no hazard score for this site.</p>':`<div><b>Hazard score ${s.score.toFixed(2)}</b> of 100<div class="gauge"><i style="width:${s.score}%"></i><u></u></div><p class="note" style="margin-top:6px">The black line marks 28.50, the usual cutoff for listing.</p></div>`;
+ $('panel').classList.add('open');
+ $('panel').innerHTML=`<div class="det"><button class="plain" id="back" style="justify-self:start">Back to list</button>
+ <span class="stat ${s.s}">${STAT[s.s]}</span><h3 tabindex="-1" id="dh">${esc(s.name)}</h3><p>${esc(s.txt)}</p>${score}
+ <dl><dt>Location</dt><dd>${esc(s.city)}, ${esc(ST[s.st])}<br><span class="note">${esc(s.county)} ${s.county.includes(',')?'counties':'County'}</span></dd>
+ <dt>Site type</dt><dd>${CAT[s.cat]}${s.fed?' (federal facility)':''}</dd>
+ <dt>Contaminants</dt><dd>${esc(s.top||'Not itemized in EPA’s files')}</dd>
+ ${s.med?`<dt>Found in</dt><dd>${[...s.med].map(m=>MED[m]).join(', ')}</dd>`:''}
+ <dt>EPA ID</dt><dd>${esc(s.epa)}</dd></dl>
+ <ul class="tl">${tl.map(([a,b])=>`<li><b>${day(b)}</b> ${a}</li>`).join('')}</ul>
+ ${s.part?'<p class="note">Part of this site has already been removed from the list.</p>':''}${s.alt?'<p class="note">This site is missing from EPA’s contaminant file, so its type and contaminants came from other sources.</p>':''}
+ <p><a href="https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=${esc(s.id.padStart(7,'0'))}">Open EPA’s profile for this site</a></p></div>`;
+ $('panel').scrollTop=0;
+}
+function sync(){
+ for(const k of['q','status','cat','fam','fed'])if($(k).value!==f[k])$(k).value=f[k];
+ document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st==f.st));
+ const n=sites.filter(hit).length;$('count').textContent=n==sites.length?`All ${n} sites`:`${n} of ${sites.length} sites`;
+ const s=sites.find(x=>x.id==f.sel);s?detail(s):list();draw();
+}
+function select(id,fly){
+ f.sel=id;sync();const s=sites.find(x=>x.id==id);
+ try{history.replaceState(null,'',s?'#site-'+id:'#map')}catch(e){}
+ if(s){if(fly)flyTo(s);$('dh').focus({preventScroll:true});if(innerWidth<=940)$('dh').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+}
+$('q').addEventListener('input',e=>{f.q=e.target.value.trim();f.sel='';sync()});
+for(const k of['status','cat','fam','fed'])$(k).addEventListener('change',e=>{f[k]=e.target.value;f.sel='';sync()});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id,true);else if(e.target.id=='back')select('')});
+$('fambars').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){Object.assign(f,{fam:b.dataset.f,sel:''});sync();$('map').scrollIntoView()}});
+
+function charts(){
+ const F=sites.filter(s=>s.s=='F'),seg=[['Proposed',sites.filter(s=>s.s=='P').length,'var(--prop)','#221a00','Waiting for a final decision, some since the 1990s.'],['Listed, work under way',F.filter(s=>!s.cc).length,'var(--hot)','light-dark(#fff,#1a0c05)','Being studied, designed or built.'],['Listed, construction complete',F.filter(s=>s.cc).length,'var(--deep)','var(--seaink)','Remedy in place, still monitored or treating water.'],['Removed from the list',sites.filter(s=>s.s=='D').length,'var(--done)','light-dark(#fff,#06201d)','Cleanup goals met.']];
+ $('stand').innerHTML=seg.map(s=>`<div style="flex:${s[1]};background:${s[2]};color:${s[3]}">${s[1]}</div>`).join('');
+ $('standkey').innerHTML=seg.map(s=>`<div><b><i class="sw" style="background:${s[2]}"></i>${s[0]}: ${s[1]}</b>${s[4]}</div>`).join('');
+ const c=Object.keys(FAM).map(k=>[k,sites.filter(s=>s.fam.includes(k)).length]).sort((a,b)=>b[1]-a[1]);
+ $('fambars').innerHTML=c.map(([k,n])=>`<button data-f="${k}" id="fb-${k}">${FAM[k]}<span><i style="width:${n/c[0][1]*100}%"></i></span><b>${n}</b></button>`).join('');
+ const by={};sites.forEach(s=>{if(s.list){const y=s.list.slice(0,4);by[y]=(by[y]||0)+1}});
+ const yr=()=>{const el=$('years'),W=el.clientWidth,H=250,y0=1983,n=43,w=W/n,m=36;let o='';for(let i=0;i<n;i++){const y=y0+i,v=by[y]||0,h=v/m*195;if(v)o+=`<rect x="${i*w+1}" y="${225-h}" width="${Math.max(2,w-2)}" height="${h}" fill="var(--deep)"><title>${y}: ${v}</title></rect>`;if(y==1983||y==1990)o+=`<text x="${i*w+w/2}" y="${219-h}" text-anchor="${i?'middle':'start'}">${v}</text>`;if(y==1983||y%10==0||y==2025)o+=`<text x="${y==1983?0:y==2025?W:i*w+w/2}" y="244" text-anchor="${y==1983?'start':y==2025?'end':'middle'}">${y}</text>`}el.innerHTML=o+`<line x1="0" x2="${W}" y1="225.5" y2="225.5" stroke="var(--line)"/>`};
+ const ro=new ResizeObserver(yr);ro.observe($('years'));yr();
+}
+
+function map(geo){
+ const svg=d3.select('#svg'),box=$('map'),feat=k=>topojson.feature(geo.topo,geo.topo.objects[k]);
+ const states=feat('states').features,ours={'06':'CA',16:'ID',32:'NV',41:'OR',53:'WA'},five={type:'FeatureCollection',features:states.filter(d=>ours[d.id])};
+ const cm=topojson.mesh(geo.topo,geo.topo.objects.counties,(a,b)=>a!==b);
+ const proj=d3.geoConicConformal().parallels([34,47]).rotate([118.5,0]),path=d3.geoPath(proj);
+ const g=svg.append('g'),lay=svg.append('g'),lab=svg.append('g');let W,H,t=d3.zoomIdentity,vis=[];
+ const mk=lay.selectAll('path').data([...sites].sort((a,b)=>'DFP'.indexOf(a.s)-'DFP'.indexOf(b.s))).join('path').attr('d',s=>pt(s.s,5.5)).each(function(s){const x=paint(s.s).matchAll(/([\w-]+)="([^"]+)"/g);for(const[,k,v]of x)this.setAttribute(k,v)});
+ const halo=lay.append('circle').attr('r',12).attr('fill','none').attr('stroke','var(--ink)').attr('stroke-width',3).style('display','none');
+ const place=()=>{
+  g.attr('transform',t);
+  mk.attr('transform',s=>`translate(${t.apply(s.p)})`);
+  const s=sites.find(x=>x.id==f.sel);halo.style('display',s?null:'none');if(s)halo.attr('transform',`translate(${t.apply(s.p)})`);
+  lab.selectAll('.city').attr('transform',d=>`translate(${t.apply(d.p)})`).style('display',d=>(d[3]==1?t.k>=(W<600?1.6:1):d[3]==2?t.k>1.8:d[3]==3?t.k>3.5:t.k>9)?null:'none');
+  lab.selectAll('.stl').attr('transform',d=>`translate(${t.apply(d.p)})`).style('display',t.k>3?'none':null);
+  g.select('.cty').style('display',t.k>1.7?null:'none');
+ };
+ const zoom=d3.zoom().scaleExtent([1,160]).filter(e=>e.type=='wheel'?e.ctrlKey||e.metaKey:e.touches?e.touches.length>1:!e.button).on('zoom',e=>{t=e.transform;place();tip(null)});
+ svg.call(zoom);
+ const move=x=>svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:650).call(zoom.transform,x);
+ const fit=(a,b,c,d,max=60)=>{const p=proj([a,d]),q=proj([c,b]),x0=Math.min(p[0],q[0]),x1=Math.max(p[0],q[0]),y0=Math.min(p[1],q[1]),y1=Math.max(p[1],q[1]),k=Math.min(max,.86*Math.min(W/(x1-x0),H/(y1-y0)));move(d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))};
+ const size=()=>{
+  const w=box.clientWidth,h=box.clientHeight;if(!w||(w==W&&h==H))return;W=w;H=h;
+  svg.attr('viewBox',`0 0 ${W} ${H}`);proj.fitExtent([[W<600?8:24,innerWidth<=940?46:14],[W-(W<600?8:24),H-66]],five);
+  g.html('');
+  g.selectAll('path').data(states).join('path').attr('d',path).attr('fill',d=>ours[d.id]?'var(--land)':'var(--far)').attr('stroke','var(--line)').attr('vector-effect','non-scaling-stroke');
+  g.append('path').attr('class','cty').attr('d',path(cm)).attr('fill','none').attr('stroke','var(--cty)').attr('vector-effect','non-scaling-stroke');
+  g.append('g').selectAll('path').data(sites.filter(s=>geo.shapes[s.epa])).join('path').attr('class','shp').attr('d',s=>'M'+geo.shapes[s.epa].map(p=>proj(p).map(v=>v.toFixed(2)).join()).join('L')+'Z').attr('fill','var(--hot)').attr('fill-opacity',.2).attr('stroke','var(--hot)').attr('stroke-opacity',.6).attr('vector-effect','non-scaling-stroke').style('display',s=>hit(s)?null:'none');
+  sites.forEach(s=>s.p=proj([s.lon,s.lat]));CITY.forEach(c=>c.p=proj([c[2],c[1]]));
+  lab.html('');
+  lab.selectAll('.city').data(CITY).join('text').attr('class','city').attr('x',9).attr('y',4).text(d=>d[0]);
+  const sl=[['Washington',48.15,-120.3],['Oregon',43.7,-120.4],['Idaho',44.4,-114.6],['Nevada',39.9,-116.6],['California',40.75,-121.2]];sl.forEach(d=>d.p=proj([d[2],d[1]]));
+  lab.selectAll('.stl').data(sl).join('text').attr('class','stl').text(d=>d[0]);
+  zoom.extent([[0,0],[W,H]]).translateExtent([[-W*.2,-H*.2],[W*1.2,H*1.2]]);svg.call(zoom.transform,d3.zoomIdentity);
+ };
+ const near=e=>{const[x,y]=d3.pointer(e,svg.node());let b=null,bd=e.pointerType=='touch'?24:14;for(const s of vis){const p=t.apply(s.p),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=s}}return b};
+ const tip=s=>{const el=$('tip');el.hidden=!s;svg.style('cursor',s?'pointer':null);if(!s)return;el.textContent=s.name;const p=t.apply(s.p);el.style.left=Math.max(4,Math.min(W-el.offsetWidth-4,p[0]+12))+'px';el.style.top=Math.max(4,p[1]-el.offsetHeight-8)+'px'};
+ svg.on('pointermove',e=>{if(e.pointerType!='touch')tip(near(e))}).on('pointerleave',()=>tip(null)).on('click',e=>{const s=near(e);if(s)select(s.id)});
+ draw=()=>{vis=sites.filter(hit);const on=new Set(vis);mk.style('display',s=>on.has(s)?null:'none');g.selectAll('.shp').style('display',s=>on.has(s)?null:'none');place()};
+ flyTo=s=>{const k=Math.max(t.k,8);move(d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-s.p[0],-s.p[1]))};
+ $('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);$('zfit').onclick=()=>move(d3.zoomIdentity);
+ $('jump').onclick=e=>{const b=e.target.closest('button');if(b)fit(...JUMP[b.dataset.j].slice(1))};
+ const goState=k=>{if(!k)return move(d3.zoomIdentity);const b=d3.geoBounds(states.find(d=>ours[d.id]==k));fit(b[0][0],b[0][1],b[1][0],b[1][1])};
+ $('states').onclick=e=>{const b=e.target.closest('button');if(b){f.st=f.st==b.dataset.st?'':b.dataset.st;f.sel='';sync();goState(f.st)}};
+ $('reset').onclick=()=>{Object.assign(f,{q:'',st:'',status:'',cat:'',fam:'',fed:'',sel:''});sync();move(d3.zoomIdentity)};
+ const ro2=new ResizeObserver(()=>{size();draw()});ro2.observe(box);size();
+}
+const start=d=>{
+ if(d?.f)Object.assign(f,d.f);
+ const m=/^#site-(\d+)$/.exec(location.hash);if(m)f.sel=m[1];
+ Promise.all(['sites.json','geo.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([s,geo])=>{
+  sites=s;s.forEach(x=>x.hay=[x.name,x.city,x.county,ST[x.st],x.top,x.txt,x.epa,[...x.fam].map(c=>FAM[c]).join(' ')].join(' ').toLowerCase());
+  charts();sync();
+  if(window.d3&&window.topojson){map(geo);sync();const x=sites.find(v=>v.id==f.sel);if(x)flyTo(x)}else $('tip').hidden=true;
+ }).catch(()=>{$('count').textContent='The site data did not load. Reload the page to try again.'});
+};
+addEventListener('hashchange',()=>{const m=/^#site-(\d+)$/.exec(location.hash);if(m&&m[1]!=f.sel)select(m[1],true)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({f}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
