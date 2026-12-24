@@ -29,6 +29,15 @@ describe("self-hosted Overpass (T-P01)", () => {
     }
   });
 
+  it("references no remote URL or @import from its CSS and JS", () => {
+    const code = assets()
+      .filter((f) => /\.(js|css)$/.test(f))
+      .map((f) => file(`assets/${f}`))
+      .join("\n");
+    expect(/url\(\s*["']?https?:/.test(code)).toBe(false);
+    expect(code.includes("@import")).toBe(false);
+  });
+
   it("loads nothing from a third party", () => {
     const text = [
       file("index.html"),
@@ -109,6 +118,17 @@ describe("security headers (T-P03)", () => {
       .filter((l) => !l.startsWith("#"))
       .join("\n");
     expect(rules.includes("no-transform")).toBe(false);
+  });
+
+  it("writes style= only through setHtml, which moves it into the CSSOM", () => {
+    // Direct innerHTML/insertAdjacentHTML writes would have style attributes dropped by the
+    // CSP, so any template carrying style= must go through setHtml (D-006, D-011).
+    const src = [read("src/main.ts"), read("src/model.ts")].join("\n");
+    const direct = [...src.matchAll(/(?:\.innerHTML\s*=|insertAdjacentHTML\()([^;]*)/g)].map(
+      (m) => m[1] ?? "",
+    );
+    expect(direct.some((d) => d.includes("style="))).toBe(false);
+    expect(/style="/.test(read("src/model.ts"))).toBe(false);
   });
 
   it("has no inline script or style in the built page", () => {

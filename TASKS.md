@@ -49,10 +49,11 @@ fresh-context review runs before each merge to `main`.
 ## G6 · Launch polish
 - [x] T-P01 Self-host Overpass 400/600/800 (@fontsource)
 - [x] T-P02 OG/Twitter meta, `og:image`, favicon
+- [x] T-P04 PR #7 review: og script typechecked, no raw innerHTML style= writes, no remote url()/@import, precise image alt plus twitter:image:alt
 - [x] T-P03 `public/_headers`: strict CSP (no `'unsafe-inline'`; `script-src` adds `https://static.cloudflareinsights.com`; the auto-injected beacon reports to same-origin `/cdn-cgi/rum`, so `connect-src 'self'`), HSTS, nosniff, referrer, frame-ancestors
 
 ## G7 · Deploy
 - [x] T-L01 Evan created Worker `superfund` with Workers Builds from the repo (2026-12-24)
 - [x] T-L02 Custom domain `superfund.evanappel.me` on the Worker, proxied, so Web Analytics' automatic setup injects the beacon
-- [ ] T-L03 curl smoke test of the live domain; record the `*.workers.dev` status (closed, D-012)
+- [ ] T-L03 curl smoke test of the live domain (200, title, headers, data files, assets from self, no injected inline `<script>` such as Rocket Loader or bot-detection scripts, which the CSP would block); record the `*.workers.dev` status (closed, D-012)
 - [ ] T-L04 Update `project.toml` (`deploy.host = "self"` with a comment) and README; refresh the domain atlas
