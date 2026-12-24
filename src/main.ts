@@ -144,7 +144,13 @@ function select_(id: string, fly?: boolean) {
   f.sel = id;
   sync();
   const s = sites.find((x) => x.id === id);
-  history.replaceState(null, "", s ? `#site-${id}` : "#map");
+  try {
+    history.replaceState(null, "", s ? `#site-${id}` : "#map");
+  } catch (err) {
+    // Legacy ignores this too: sandboxed or opaque origins refuse replaceState, and the
+    // selection should still fly and take focus.
+    console.warn("superfund: could not update the URL", err);
+  }
   if (s) {
     if (fly) flyTo(s);
     $("dh").focus({ preventScroll: true });
@@ -473,7 +479,7 @@ async function start() {
   } catch (err) {
     // Only a failed load shows the reload message; a bug in drawing still throws (D-010).
     $("count").textContent = "The site data did not load. Reload the page to try again.";
-    console.debug("superfund: data load failed", err);
+    console.warn("superfund: data load failed", err);
     return;
   }
   const [raw, geo] = data;

@@ -44,6 +44,7 @@ fresh-context review runs before each merge to `main`.
 - [x] T-U06 CSS parity test: built CSS keeps every legacy rule, including `light-dark()`, the media queries and reduced motion; pin `build.cssTarget`
 
 - [x] T-U07 Mutation test: seven planted bugs in the port bundle are each caught by the differential suite
+- [x] T-U08 PR #6 review: strict-mode IIFE, build asserts the d3-transition patch ships, keep legacy try around replaceState, console.warn on load failure, ⌘-wheel, 160× and right-edge tooltip scenarios
 
 ## G6 · Launch polish
 - [ ] T-P01 Self-host Overpass 400/600/800 (@fontsource)

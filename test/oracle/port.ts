@@ -17,6 +17,9 @@ export function portHtml(): Promise<string> {
         write: false,
         minify: false,
         lib: { entry: resolve(root, "src/main.ts"), formats: ["iife"], name: "superfund" },
+        // Production ships an ES module, which is always strict; keep the IIFE strict too, so
+        // e.g. a write to a frozen table throws here as it would live (PR #6 review).
+        rollupOptions: { output: { banner: '"use strict";' } },
       },
     })) as Rolldown.RolldownOutput | Rolldown.RolldownOutput[];
     const outputs = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output);
