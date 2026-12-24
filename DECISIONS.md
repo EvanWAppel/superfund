@@ -56,3 +56,8 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Chose:** `index.html` and the render templates keep legacy's `style="..."` text, but as `data-css`, which `src/ui/dom.ts` moves into `el.style` and then removes. This applies D-006 to static markup too.
 **Rejected:** converting the static styles to classes (the whole-body comparison would then differ from legacy); keeping `style` attributes (the strict CSP drops them).
 **Why:** one mechanism serves the strict CSP and the differential test, and the templates stay close to legacy. Cost: until the script runs, the nine static elements lack their small margins and the font-size tweak. That doesn't matter, because the page draws nothing without the script anyway.
+
+## D-012 · 2026-12-24 · One public address: close workers.dev and preview URLs (amends D-003) *(drafted — awaiting Evan's confirmation)*
+**Chose:** `workers_dev: false` and `preview_urls: false` in `wrangler.jsonc`, so `superfund.evanappel.me` is the only address, and PR preview builds get turned off in the dashboard.
+**Rejected:** D-003's preview URLs on workers.dev, which the PRD had kept open for PR previews.
+**Why:** both workers.dev toggles were already off when Evan created the Worker, and `wrangler deploy` would have switched them back on. federal-budget made the same call (its D-011), and showed that PR preview builds fail on the beta `wrangler preview` command while `main` deploys fine. Analytics only injects on the proxied custom domain, so it sees all traffic. Cost: PRs get no preview link. Required CI and the differential suite remain the merge gate.

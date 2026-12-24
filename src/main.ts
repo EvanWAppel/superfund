@@ -1,5 +1,8 @@
 // The page: a TypeScript port of legacy/index.html's script, kept function for function so
 // the differential test can hold it to the oracle (D-002). Logic lives in model.ts.
+import "@fontsource/overpass/latin-400.css";
+import "@fontsource/overpass/latin-600.css";
+import "@fontsource/overpass/latin-800.css";
 import "./style.css";
 import {
   zoom as d3zoom,

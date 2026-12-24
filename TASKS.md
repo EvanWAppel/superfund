@@ -47,12 +47,12 @@ fresh-context review runs before each merge to `main`.
 - [x] T-U08 PR #6 review: strict-mode IIFE, build asserts the d3-transition patch ships, keep legacy try around replaceState, console.warn on load failure, ⌘-wheel, 160× and right-edge tooltip scenarios
 
 ## G6 · Launch polish
-- [ ] T-P01 Self-host Overpass 400/600/800 (@fontsource)
-- [ ] T-P02 OG/Twitter meta, `og:image`, favicon
-- [ ] T-P03 `public/_headers`: strict CSP (no `'unsafe-inline'`; `script-src` adds `https://static.cloudflareinsights.com`; the auto-injected beacon reports to same-origin `/cdn-cgi/rum`, so `connect-src 'self'`), HSTS, nosniff, referrer, frame-ancestors
+- [x] T-P01 Self-host Overpass 400/600/800 (@fontsource)
+- [x] T-P02 OG/Twitter meta, `og:image`, favicon
+- [x] T-P03 `public/_headers`: strict CSP (no `'unsafe-inline'`; `script-src` adds `https://static.cloudflareinsights.com`; the auto-injected beacon reports to same-origin `/cdn-cgi/rum`, so `connect-src 'self'`), HSTS, nosniff, referrer, frame-ancestors
 
 ## G7 · Deploy
 - [x] T-L01 Evan created Worker `superfund` with Workers Builds from the repo (2026-12-24)
 - [x] T-L02 Custom domain `superfund.evanappel.me` on the Worker, proxied, so Web Analytics' automatic setup injects the beacon
-- [ ] T-L03 curl smoke test of the live domain; record the `*.workers.dev` status (stays on for preview URLs)
+- [ ] T-L03 curl smoke test of the live domain; record the `*.workers.dev` status (closed, D-012)
 - [ ] T-L04 Update `project.toml` (`deploy.host = "self"` with a comment) and README; refresh the domain atlas

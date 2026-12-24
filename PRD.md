@@ -132,8 +132,8 @@ Changes from the artifact, all chosen in the interview:
     inlined into the built page.
 - **Hosting:** an assets-only Cloudflare Worker configured in `wrangler.jsonc` (assets from
   `dist/`), built and deployed by Workers Builds: `pnpm build`, then `npx wrangler deploy` on
-  `main`. Other branches get preview URLs on `workers.dev`, so the `workers.dev` origin stays on.
-  No API token is stored anywhere. `public/_headers` carries the security headers, which
+  `main`. The workers.dev and preview URLs are closed, so the custom domain is the only address
+  (D-012). No API token is stored anywhere. `public/_headers` carries the security headers, which
   apply because the Worker has no script. Lessons carried over from federal-budget's D-010:
   pin pnpm exactly in `packageManager` (Workers Builds otherwise uses pnpm 9, which can't read
   the lockfile); deny wrangler's `esbuild` and `workerd` build scripts in `pnpm-workspace.yaml`;
