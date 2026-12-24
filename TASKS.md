@@ -13,7 +13,7 @@ fresh-context review runs before each merge to `main`.
 ## G1 · Scaffold
 - [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`; pnpm pinned exactly in `packageManager`; `assetsInlineLimit: 0`
 - [x] T-S02 prek hooks: Biome, tsc, Vitest
-- [~] T-S03 GitHub Actions CI (lint, typecheck, test, build, SHA-pinned actions); required status check on `main` (workflow in PR #2; required check set after its first run)
+- [x] T-S03 GitHub Actions CI (lint, typecheck, test, build, SHA-pinned actions); required status check on `main` (`check` required since 2026-12-24)
 - [x] T-S04 `wrangler.jsonc`: assets-only Worker serving `./dist`; deny wrangler's `esbuild`/`workerd` build scripts in `pnpm-workspace.yaml`
 
 ## G2 · Oracle harness (D-002, D-009)
