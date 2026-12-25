@@ -14,7 +14,7 @@ verified = true
 host = "self"                  # Cloudflare Worker, static assets only (D-003, D-008); "self" until _system's enum has a Cloudflare value
 services = ["superfund"]       # Worker name; deployed by Workers Builds from main
 domain = "superfund.evanappel.me"
-origin_urls_closed = "unknown" # workers_dev and preview_urls off in wrangler.jsonc (D-012); set true once curl confirms after launch (T-L03)
+origin_urls_closed = true      # workers_dev and preview_urls off (D-012); superfund.appelew.workers.dev returns 404 (curl, 2026-12-25)
 
 [auth]
 scheme = "none"
