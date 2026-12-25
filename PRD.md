@@ -155,10 +155,10 @@ spot-checks the figures against EPA's profiles.
 
 ## Definition of done
 
-- [ ] Differential suite green: the TS build matches the legacy page in every scenario.
-- [ ] Unit tests, Biome and `tsc` green; prek hooks installed.
-- [ ] CI is a required check on `main`.
-- [ ] `https://superfund.evanappel.me` serves the build over HTTPS. A curl check confirms a 200,
+- [x] Differential suite green: the TS build matches the legacy page in every scenario.
+- [x] Unit tests, Biome and `tsc` green; prek hooks installed.
+- [x] CI is a required check on `main`.
+- [x] `https://superfund.evanappel.me` serves the build over HTTPS. A curl check confirms a 200,
       the title, the security headers, both data files, and the font and scripts served from self.
-- [ ] `*.workers.dev` origin status recorded in `project.toml`.
-- [ ] `project.toml` and README updated; domain atlas refreshed.
+- [x] `*.workers.dev` origin status recorded in `project.toml`.
+- [~] `project.toml` and README updated (done); domain atlas refreshed (registry updated, republish pending a clean probe run).

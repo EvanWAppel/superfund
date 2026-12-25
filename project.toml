@@ -11,10 +11,10 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
-domain = ""
-origin_urls_closed = "n/a"
+host = "self"                  # Cloudflare Worker, static assets only (D-003, D-008); "self" until _system's enum has a Cloudflare value
+services = ["superfund"]       # Worker name; Workers Builds deploys from main once its settings are fixed (BLOCKED.md); live site deployed by hand 2026-12-25
+domain = "superfund.evanappel.me"
+origin_urls_closed = true      # workers_dev and preview_urls off (D-012); superfund.appelew.workers.dev returns 404 (curl, 2026-12-25)
 
 [auth]
 scheme = "none"
