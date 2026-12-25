@@ -63,10 +63,20 @@ describe("CSS parity", () => {
 
   it("the minified build keeps every legacy rule", async () => {
     const legacy = rules(legacyCss());
-    const built = rules(await builtCss());
+    // Fontsource's @font-face rules are the one intended addition (T-P01).
+    const built = rules(await builtCss()).filter((r) => !r.startsWith("@font-face"));
     expect(legacy.length).toBeGreaterThan(80);
     expect(legacy.filter((r) => !built.includes(r))).toEqual([]);
     expect(built.filter((r) => !legacy.includes(r))).toEqual([]);
+  }, 60_000);
+
+  it("adds self-hosted @font-face rules for Overpass 400, 600 and 800", async () => {
+    const faces = rules(await builtCss()).filter((r) => r.startsWith("@font-face"));
+    for (const w of ["400", "600", "800"]) {
+      expect(faces.some((r) => r.includes("Overpass") && r.includes(`font-weight: ${w}`))).toBe(
+        true,
+      );
+    }
   }, 60_000);
 
   it("keeps the features older targets would rewrite", async () => {

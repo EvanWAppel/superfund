@@ -13,10 +13,12 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit -p .",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "og": "node scripts/og-image.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/d3": "^7.4.3",
     "@types/geojson": "^7946.0.16",
     "@types/jsdom": "^30.0.0",
@@ -31,6 +33,7 @@
     "wrangler": "^4.177.0"
   },
   "dependencies": {
+    "@fontsource/overpass": "^5.3.1",
     "d3": "7.9.0",
     "topojson-client": "3.1.0"
   }
