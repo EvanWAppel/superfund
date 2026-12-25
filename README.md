@@ -41,6 +41,7 @@ see the page's "Sources and limits" section.
 
 ## Deploy
 
-An assets-only Cloudflare Worker (`wrangler.jsonc`) deployed by Workers Builds on every merge to `main`.
+An assets-only Cloudflare Worker (`wrangler.jsonc`), meant to be deployed by Workers Builds on every merge to `main`.
+Those builds currently fail (see `BLOCKED.md`): the live site was deployed by hand with `wrangler deploy` from `main`.
 `superfund.evanappel.me` is the only address. Security headers, including a strict CSP, live in
 `public/_headers`. `main` is protected, and the CI check must pass before anything merges.

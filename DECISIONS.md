@@ -12,7 +12,7 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Rejected:** unit tests against hand-computed expectations only; checks that skip the map because jsdom has no layout.
 **Why:** "faithful" needs an oracle. d3's projection and zoom math are pure arithmetic, so once the box has a size jsdom can record the map too. Cost: the harness stubs `ResizeObserver`, `matchMedia` and element sizes, and pixel rendering stays unverified (CSS parity covers styling). Confirmed by Evan 2026-12-24.
 
-## D-003 · 2026-12-24 · Assets-only Cloudflare Worker via Workers Builds
+## D-003 · 2026-12-24 · Assets-only Cloudflare Worker via Workers Builds *(preview URLs amended by D-012)*
 **Chose:** an assets-only Worker configured in `wrangler.jsonc`, serving `dist/`, built and deployed by Workers Builds on merge to `main`, with preview URLs on other branches.
 **Rejected:** Cloudflare Pages (power-mix moved off it, since Cloudflare is moving static hosting to Workers); Vercel (DNS is on Cloudflare, and no interactive sibling uses Vercel).
 **Why:** it matches power-mix and movie-money, the config lives in the repo, no API token is stored, and DNS is one hop away. Trade-off: merging to `main` *is* deploying, so the merge is the human approval gate. Confirmed by Evan in the interview.
@@ -58,6 +58,6 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Why:** one mechanism serves the strict CSP and the differential test, and the templates stay close to legacy. Cost: until the script runs, the nine static elements lack their small margins and the font-size tweak. That doesn't matter, because the page draws nothing without the script anyway.
 
 ## D-012 · 2026-12-24 · One public address: close workers.dev and preview URLs (amends D-003) *(confirmed by Evan 2026-12-25)*
-**Chose:** `workers_dev: false` and `preview_urls: false` in `wrangler.jsonc`, so `superfund.evanappel.me` is the only address, and PR preview builds get turned off in the dashboard.
+**Chose:** `workers_dev: false` and `preview_urls: false` in `wrangler.jsonc`, so `superfund.evanappel.me` is the only address, and PR preview builds get turned off in the dashboard (Evan did so 2026-12-25).
 **Rejected:** D-003's preview URLs on workers.dev, which the PRD had kept open for PR previews.
 **Why:** both workers.dev toggles were already off when Evan created the Worker, and `wrangler deploy` would have switched them back on. federal-budget made the same call (its D-011), and showed that PR preview builds fail on the beta `wrangler preview` command while `main` deploys fine. Analytics only injects on the proxied custom domain, so it sees all traffic. Cost: PRs get no preview link. Required CI and the differential suite remain the merge gate.
