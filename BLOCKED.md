@@ -1,3 +1,3 @@
 # BLOCKED — what I need from Evan
 
-Nothing blocked right now.
+- [ ] 🟡 **Turn off PR builds for the `superfund` Worker (T-L03).** Every PR's Workers Build fails, because its preview command is the beta `wrangler preview`. federal-budget showed the same thing, and its `main` deploys fine. `wrangler.jsonc` now closes workers.dev and preview URLs (matching the toggles you switched off), so PR builds can't produce anything useful, and required CI is the merge gate. In Cloudflare → Workers & Pages → `superfund` → Settings → Build → Branch control, uncheck **Enable Preview Builds**. The red ✗ then disappears from PRs. If the first `main` build after PR #2 merges also fails, paste me its last ~30 lines.
