@@ -46,3 +46,13 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Chose:** each test boots the legacy page and the TS build side by side in jsdom, plays the same scenario on both and compares them. A custom comparator reports only the scenario, the id, the field and short hashes, never the content.
 **Rejected:** recorded goldens as federal-budget does them (all 220 detail panels would copy every site record into about 10 MB of JSON, and any diff the agent reads shows raw records); hashed recorded goldens (just as safe, but stores a second derived copy of the data); plain goldens with the guardrail waived.
 **Why:** PR #1 review found that stored goldens put raw site records in the agent's view, which conflicts with D-004. `legacy/` is frozen, so a live comparison proves the same thing as a recording. Cost: every test run boots the legacy page too, which is slower, and debugging a mismatch means working from ids and hashes. Confirmed by Evan 2026-12-24.
+
+## D-010 · 2026-12-24 · Only a failed data load shows the reload message *(drafted — awaiting Evan's confirmation)*
+**Chose:** the port shows "The site data did not load…" only when fetching or parsing `sites.json`/`geo.json` fails. An error while drawing the page is left to throw, so it reaches the console.
+**Rejected:** copying legacy's `.catch`, which turns *any* boot error into the reload message.
+**Why:** the house rule is "don't hide or wrap errors", and the PR #1 review showed how that catch hides bugs. Readers see the same thing whenever the data fails to arrive. The only difference is on a bug, where legacy blames the network and the port fails loudly. The load-failure scenario still matches legacy exactly.
+
+## D-011 · 2026-12-24 · Template and static styles go through `data-css` and the CSSOM *(drafted — awaiting Evan's confirmation)*
+**Chose:** `index.html` and the render templates keep legacy's `style="..."` text, but as `data-css`, which `src/ui/dom.ts` moves into `el.style` and then removes. This applies D-006 to static markup too.
+**Rejected:** converting the static styles to classes (the whole-body comparison would then differ from legacy); keeping `style` attributes (the strict CSP drops them).
+**Why:** one mechanism serves the strict CSP and the differential test, and the templates stay close to legacy. Cost: until the script runs, the nine static elements lack their small margins and the font-size tweak. That doesn't matter, because the page draws nothing without the script anyway.

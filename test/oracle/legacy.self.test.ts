@@ -2,22 +2,12 @@
 // T-O04: every scenario, legacy against legacy, must be identical. This proves the harness
 // is deterministic before the port is judged by it. G5's differential test reuses `differ`.
 import { describe, expect, it } from "vitest";
-import { compareSnaps, formatDiffs } from "./compare";
+import { compareSnaps } from "./compare";
+import { differ } from "./differ";
 import { legacyHtml, type Size } from "./harness";
 import { run } from "./run";
 import { SCENARIOS, SIZES_RUN } from "./scenarios";
 import type { Snap } from "./snapshot";
-
-export async function differ(portHtml: string, name: string, size: (typeof SIZES_RUN)[number]) {
-  const sc = SCENARIOS.find((s) => s.name === name);
-  if (!sc) throw new Error(`unknown scenario ${name}`);
-  const [a, b] = await Promise.all([run(legacyHtml(), sc, size), run(portHtml, sc, size)]);
-  expect([...b.keys()]).toEqual([...a.keys()]);
-  const out = [...a].flatMap(([label, snap]) =>
-    compareSnaps(`${size} · ${name} · ${label}`, snap, b.get(label) ?? {}),
-  );
-  return { report: formatDiffs(out), legacy: a };
-}
 
 // Scenarios whose end state is meant to equal the boot state: they undo their own action, so
 // one of their intermediate snapshots must differ instead.
@@ -72,7 +62,7 @@ for (const size of SIZES_RUN) {
           expect([...legacy.keys()].filter((l) => l !== "end").some(moved)).toBe(true);
         }
       },
-      120_000,
+      300_000,
     );
   });
 }

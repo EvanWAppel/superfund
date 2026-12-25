@@ -90,6 +90,12 @@ async function step(page: Page, s: Step, snaps: Map<string, Snap>, sc: Scenario)
     const [x, y] = marker(page, s.hover);
     const pointerType = s.touch ? "touch" : "mouse";
     svg(page).dispatchEvent(new w.PointerEvent("pointermove", { ...mouse(x, y), pointerType }));
+  } else if ("hoverEdge" in s) {
+    const xs = [...Array(400).keys()].map((n) => marker(page, n));
+    const [x, y] = xs.reduce((a, b) => (b[0] > a[0] ? b : a));
+    svg(page).dispatchEvent(
+      new w.PointerEvent("pointermove", { ...mouse(x, y), pointerType: "mouse" }),
+    );
   } else if ("mapClick" in s) {
     const [x, y] = marker(page, s.mapClick);
     const init = mouse(x + (s.dx ?? 0), y);
@@ -105,7 +111,12 @@ async function step(page: Page, s: Step, snaps: Map<string, Snap>, sc: Scenario)
   } else if ("wheel" in s) {
     const [x, y] = centre(page);
     svg(page).dispatchEvent(
-      new w.WheelEvent("wheel", { ...mouse(x, y), deltaY: -120, ctrlKey: s.wheel.ctrl }),
+      new w.WheelEvent("wheel", {
+        ...mouse(x, y),
+        deltaY: -120,
+        ctrlKey: s.wheel.ctrl,
+        metaKey: s.wheel.meta ?? false,
+      }),
     );
     // d3-zoom ends a wheel gesture 150 ms after the last event.
     await new Promise((r) => setTimeout(r, 200));

@@ -22,6 +22,14 @@ describe("vite build", () => {
       expect(doc.title).toBe("Western Superfund sites");
       const script = doc.querySelector('script[type="module"]');
       expect(script?.getAttribute("src")).toMatch(/^\/assets\/[^/]+\.js$/);
+      // The shipped bundle must keep d3-transition's patch on selection.prototype, which
+      // tree-shaking could drop; the jsdom suite only runs an IIFE build (PR #6 review).
+      const js = readdirSync(join(outDir, "assets")).filter((f) => f.endsWith(".js"));
+      expect(
+        js.some((f) =>
+          readFileSync(join(outDir, "assets", f), "utf8").includes("prototype.transition="),
+        ),
+      ).toBe(true);
       // font-src 'self' blocks data: URIs, so nothing may be inlined (PRD, Hosting).
       for (const f of readdirSync(join(outDir, "assets"))) {
         expect(readFileSync(join(outDir, "assets", f), "utf8")).not.toContain("data:font");

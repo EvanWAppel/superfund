@@ -6,6 +6,99 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
 <body>
+<header>
+<h1>The West’s 220 Superfund sites, and what went wrong at each</h1>
+<p>Every Superfund National Priorities List site in California, Idaho, Nevada, Oregon and Washington: 166 on the list, 7 proposed and 47 cleaned up enough to be removed. Choose a marker to see what happened there. Drag to move the map, and pinch or hold Ctrl or ⌘ while scrolling to zoom.</p>
+</header>
+<main>
+<section class="app" aria-label="Site map">
+<div class="map" id="map">
+<svg id="svg" role="group" aria-label="Map of Superfund sites. The list beside it holds the same sites."></svg>
+<ul class="key" id="key"></ul>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show all five states" data-css="font-size:14px">All</button></div>
+<div class="jump" id="jump"></div>
+<div class="tip" id="tip" hidden></div>
+</div>
+<div class="side">
+<div class="filters" id="filters">
+<input id="q" type="search" placeholder="Search name, city, county or chemical" aria-label="Search sites">
+<div class="chips" id="states" role="group" aria-label="State"></div>
+<div class="two"><select id="status" aria-label="Status"><option value="">Any status</option><option value="F">On the list</option><option value="P">Proposed</option><option value="D">Removed from list</option></select>
+<select id="cat" aria-label="Site type"><option value="">Any site type</option></select>
+<select id="fam" aria-label="Contaminant"><option value="">Any contaminant</option></select>
+<select id="fed" aria-label="Owner"><option value="">Any owner</option><option value="1">Federal facility</option><option value="0">Not federal</option></select></div>
+<div class="count"><span id="count" aria-live="polite">Loading sites…</span><button class="plain" id="reset">Clear filters</button></div>
+</div>
+<div class="scrolly" id="panel"></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Half of the listed sites have their cleanup systems built</h2>
+<p class="lead">“Construction complete” means the physical work, such as caps, pumps and treatment plants, is in place. It does not mean the site is clean. Groundwater treatment can run for decades afterward.</p>
+<div class="stack" id="stand" aria-hidden="true"></div>
+<div class="under" id="standkey"></div>
+</section>
+
+<section class="band" data-css="padding-top:0">
+<div class="cols">
+<div><h2>Metals and solvents are the most common contaminants</h2>
+<p class="note" data-css="margin-top:8px">Sites where each group appears in EPA records. Most sites have several. Choose a bar to filter the map.</p>
+<div class="bars" id="fambars"></div></div>
+<div><h2>Most sites were listed by 1990</h2>
+<p class="note" data-css="margin-top:8px">Five-state sites added to the list each year, including those since removed.</p>
+<svg class="years" id="years" role="img" aria-label="Bar chart of sites listed per year from 1983 to 2025, peaking at 36 in 1990"></svg>
+<h3 data-css="margin-top:22px">Reading the chemical names</h3>
+<p data-css="margin-top:8px"><b>TCE and PCE</b> are degreasing and dry-cleaning solvents that sink into groundwater and travel. <b>PCBs</b> are old electrical-equipment oils. <b>PAHs</b> come from creosote, coal tar and burning. <b>DCE, DCA, TCA</b> and vinyl chloride are related solvents or what solvents break down into. <b>RDX and TNT</b> are explosives.</p></div>
+</div>
+</section>
+
+<section class="band dark">
+<h2>What Superfund is</h2>
+<p class="lead">Superfund is the everyday name for CERCLA, the Comprehensive Environmental Response, Compensation and Liability Act. Congress passed it in 1980 after toxic dumps such as Love Canal in New York and the Valley of the Drums in Kentucky became national news. It lets the Environmental Protection Agency (EPA) clean up the country’s most contaminated places and make the parties responsible do the work or pay for it.</p>
+<ol class="steps">
+<li><b>Assess</b>EPA reviews the site’s history, visits, and decides whether it needs urgent action or more study.</li>
+<li><b>Score and list</b>The Hazard Ranking System rates it from 0 to 100. A score of 28.50 or more can put it on the National Priorities List.</li>
+<li><b>Investigate</b>Teams map the contamination, judge the risks and compare cleanup options.</li>
+<li><b>Decide</b>EPA publishes a plan, takes public comment, then signs a Record of Decision.</li>
+<li><b>Design and build</b>Engineers draw up the remedy and carry it out.</li>
+<li><b>Construction complete</b>All physical work is in place, even if cleanup levels have not been met.</li>
+<li><b>Watch</b>Monitoring, regular reviews and limits on land or water use keep the remedy working.</li>
+<li><b>Remove from the list</b>Once cleanup goals are met, EPA deletes the site. Reuse can start at any stage.</li>
+</ol>
+<div class="nums">
+<div><b>1,337</b>sites on the national list on October 1, 2026</div>
+<div><b>466</b>sites removed since the program began, with 37 more proposed for listing</div>
+<div><b>78 million</b>people living within 3 miles of one of 1,881 Superfund sites, about 23% of the country (2023 estimate)</div>
+<div><b>$52.5 billion</b>in cleanup commitments and costs recovered through enforcement since 1980</div>
+</div>
+</section>
+
+<section class="band">
+<div class="cols">
+<div><h2>Who pays</h2>
+<p class="lead">The polluter, when one can be found and can pay. Responsible parties either do the cleanup or reimburse the government. When no one can pay, federal money covers it.</p>
+<ul class="hist">
+<li><b>1980</b><span>Congress creates a trust fund, supplied by taxes on petroleum and chemicals. It gave Superfund its name.</span></li>
+<li><b>1995</b><span>All the Superfund taxes expire at the end of the year.</span></li>
+<li><b>2021</b><span>The infrastructure law adds $3.5 billion and revives the chemical tax, from July 2022 through 2031.</span></li>
+<li><b>2023</b><span>The Inflation Reduction Act’s petroleum tax takes effect, at 16.4 cents a barrel, adjusted for inflation.</span></li>
+</ul></div>
+<div><h2>What the map can’t tell you</h2>
+<p class="lead">A marker near your home is not a measure of your risk. That depends on whether you can come into contact with the contamination.</p>
+<p data-css="margin-top:14px">Scores were set at listing and are not updated as cleanup goes on, so a high score can belong to a site that is now well controlled. Scores also decide who gets on the list, not who goes first.</p>
+<p data-css="margin-top:14px">The map covers the National Priorities List only. EPA and the states handle many other contaminated places in other programs.</p>
+<p data-css="margin-top:14px">For current conditions, open a site’s EPA profile and read its “Health &amp; Environment” page. The profile also names the EPA staff who answer questions about that site.</p></div>
+</div>
+</section>
+
+<footer class="band foot">
+<h3>Sources and limits</h3>
+<p>Names, locations, scores, dates and status come from EPA’s <a href="https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Superfund_National_Priorities_List_(NPL)_Sites_with_Status_Information/FeatureServer/0">National Priorities List layer</a>, last updated December 15, 2026 and read on December 23, 2026. This page is a snapshot and does not update itself.</p>
+<p>Site types and contaminants come from EPA’s <a href="https://www.epa.gov/superfund/superfund-data-and-reports">Superfund data reports</a>, which cover cleanup decisions through fiscal year 2024. For 19 sites missing from those files, they were filled in from EPA site summaries or general knowledge, and each is marked. The short descriptions were written by Claude from EPA text, so check the EPA profile before relying on one.</p>
+<p>Markers are single points, and EPA rounds some of them. Outlines appear for 20 large sites and are heavily simplified. Program facts: EPA on <a href="https://www.epa.gov/superfund/what-superfund">what Superfund is</a>, <a href="https://www.epa.gov/superfund/superfund-cleanup-process">the cleanup process</a>, <a href="https://www.epa.gov/superfund/npl-site-totals-status-and-milestone">national totals</a>, <a href="https://www.epa.gov/superfund/superfund-remedial-annual-accomplishments-metrics-fiscal-year-2025">fiscal 2025 results</a> and <a href="https://www.epa.gov/system/files/documents/2023-08/FY22%20Population%20Estimates%20Superfund%20Final.pdf">nearby population</a>; the Congressional Research Service on <a href="https://www.everycrsreport.com/files/2025-02-14_IF11982_f861c19199284095a78140264e255b5f734b2f6a.html">Superfund taxes</a>.</p>
+</footer>
+</main>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

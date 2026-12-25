@@ -15,7 +15,9 @@ export type Step =
   | { mapClick: number; dx?: number; touch?: boolean }
   | { emptyClick: true }
   | { leave: true }
-  | { wheel: { ctrl: boolean } }
+  | { wheel: { ctrl: boolean; meta?: boolean } }
+  /** Hover the visible marker furthest right, to exercise the tooltip's edge clamp. */
+  | { hoverEdge: true }
   | { dblclick: true }
   | { drag: [dx: number, dy: number] }
   | { snap: string }
@@ -143,6 +145,12 @@ export const SCENARIOS: Scenario[] = [
   { name: "click on empty map", steps: [{ emptyClick: true }] },
   { name: "plain wheel doesn't zoom", steps: [{ wheel: { ctrl: false } }] },
   { name: "ctrl wheel zooms", steps: [{ wheel: { ctrl: true } }] },
+  { name: "cmd wheel zooms", steps: [{ wheel: { ctrl: false, meta: true } }] },
+  {
+    name: "zoom stops at 160x",
+    steps: [{ click: '[data-j="2"]' }, { click: "#zin" }, { click: "#zin" }, { click: "#zin" }],
+  },
+  { name: "tooltip clamps at the right edge", steps: [{ hoverEdge: true }] },
   { name: "double-click zooms", steps: [{ dblclick: true }] },
   { name: "drag pans", steps: [{ click: "#zin" }, { drag: [-60, 40] }] },
   { name: "drag clamps at the edge", steps: [{ drag: [5000, 5000] }] },
