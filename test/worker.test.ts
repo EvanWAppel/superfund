@@ -27,6 +27,12 @@ describe("Worker config (D-003)", () => {
     expect(cfg.preview_urls).toBe(false);
   });
 
+  it("builds dist/ itself, so a deploy never depends on the dashboard's build command", () => {
+    // Workers Builds ran `npx wrangler deploy` straight after install and failed on a missing
+    // dist/ (2026-12-25). Wrangler's custom build runs first, assets-only Worker included.
+    expect(cfg.build?.command).toBe("pnpm build");
+  });
+
   it("has no Worker script, so _headers applies to every response", () => {
     expect(cfg.main).toBeUndefined();
     expect(cfg.assets?.run_worker_first).toBeUndefined();
