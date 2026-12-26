@@ -1,8 +1,10 @@
 // @vitest-environment node
 // The Worker serves exactly what Vite builds (D-003).
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { type ParseError, parse } from "jsonc-parser";
 import { describe, expect, it } from "vitest";
 import { read, root } from "./helpers/paths";
@@ -32,6 +34,39 @@ describe("Worker config (D-003)", () => {
     // dist/ (2026-12-25). Wrangler's custom build runs first, assets-only Worker included.
     expect(cfg.build?.command).toBe("pnpm build");
   });
+
+  it("a dry-run deploy from a tree without dist/ builds it, then reads the assets", () => {
+    // The exact Workers Builds failure: deploy straight after install, no dist/ yet.
+    const dir = mkdtempSync(join(tmpdir(), "sf-deploy-"));
+    try {
+      for (const p of [
+        "index.html",
+        "src",
+        "public",
+        "package.json",
+        "vite.config.ts",
+        "tsconfig.json",
+        "wrangler.jsonc",
+      ]) {
+        cpSync(resolve(root, p), join(dir, p), { recursive: true });
+      }
+      symlinkSync(resolve(root, "node_modules"), join(dir, "node_modules"));
+      const out = execFileSync(
+        resolve(root, "node_modules/.bin/wrangler"),
+        ["deploy", "--dry-run"],
+        {
+          cwd: dir,
+          encoding: "utf8",
+          env: { ...process.env, WRANGLER_HIDE_BANNER: "true", WRANGLER_SEND_METRICS: "false" },
+        },
+      );
+      expect(out.includes("[custom build]")).toBe(true);
+      expect(existsSync(join(dir, "dist", "index.html"))).toBe(true);
+      expect(/Read \d+ files from the assets directory/.test(out)).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 120_000);
 
   it("has no Worker script, so _headers applies to every response", () => {
     expect(cfg.main).toBeUndefined();

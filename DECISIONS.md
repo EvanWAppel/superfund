@@ -65,4 +65,4 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 ## D-013 · 2026-12-26 · Wrangler builds the site before deploying
 **Chose:** `build.command = "pnpm build"` in `wrangler.jsonc`, so `wrangler deploy` builds `dist/` itself.
 **Rejected:** relying only on the Workers Builds dashboard's build command.
-**Why:** Workers Builds ran `npx wrangler deploy` straight after install and failed with no `dist/` (the log Evan pasted on 2026-12-25). With the build in config, the deploy works whatever the dashboard says, and `wrangler deploy` by hand stays one command. Cost: if the dashboard build command is also set, the site builds twice, which takes under a second.
+**Why:** Workers Builds ran `npx wrangler deploy` straight after install and failed with no `dist/` (the log Evan pasted on 2026-12-25). With the build in config, the deploy works whatever the dashboard says, and `wrangler deploy` by hand stays one command. Cost: if the dashboard build command is also set, the site builds twice, which adds a couple of seconds.
