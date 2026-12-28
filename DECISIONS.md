@@ -61,3 +61,8 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Chose:** `workers_dev: false` and `preview_urls: false` in `wrangler.jsonc`, so `superfund.evanappel.me` is the only address, and PR preview builds get turned off in the dashboard (Evan did so 2026-12-25).
 **Rejected:** D-003's preview URLs on workers.dev, which the PRD had kept open for PR previews.
 **Why:** both workers.dev toggles were already off when Evan created the Worker, and `wrangler deploy` would have switched them back on. federal-budget made the same call (its D-011), and showed that PR preview builds fail on the beta `wrangler preview` command while `main` deploys fine. Analytics only injects on the proxied custom domain, so it sees all traffic. Cost: PRs get no preview link. Required CI and the differential suite remain the merge gate.
+
+## D-013 · 2026-12-26 · Wrangler builds the site before deploying
+**Chose:** `build.command = "pnpm build"` in `wrangler.jsonc`, so `wrangler deploy` builds `dist/` itself.
+**Rejected:** relying only on the Workers Builds dashboard's build command.
+**Why:** Workers Builds ran `npx wrangler deploy` straight after install and failed with no `dist/` (the log Evan pasted on 2026-12-25). With the build in config, the deploy works whatever the dashboard says, and `wrangler deploy` by hand stays one command. Cost: if the dashboard build command is also set, the site builds twice, which adds a couple of seconds.

@@ -8,6 +8,10 @@
   // wrangler deploy would switch the workers.dev and preview URLs back on.
   "workers_dev": false,
   "preview_urls": false,
+  // Build before every deploy: Workers Builds runs only `npx wrangler deploy` after install.
+  "build": {
+    "command": "pnpm build"
+  },
   "assets": {
     "directory": "./dist"
   }
